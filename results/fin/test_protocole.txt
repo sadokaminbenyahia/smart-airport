@@ -1,0 +1,18 @@
+[1] Ecriture puis relecture d'un FLIGHT_DELAY
+  {"id":"evt-0001","type":"FLIGHT_DELAY","origine":"SIM","destination":"A","t_scenario":"10:05:00","t_mono_ns":81234567890123,"payload":{"vol":"TU701","retard_min":20,"risque":0.87,"prioritaire":true,"note":"porte \"G12\" \\ HS"}}
+[2] Ligne produite par sim/injecteur.py (accents en UTF-8, espaces)
+[2b] Reponse RISK produite par node_b_ai/server.py
+[3] Messages invalides rejetes
+  rejet 1 : '{' attendu, trouve la fin de ligne
+  rejet 2 : '{' attendu, trouve 'pas du jso'
+  rejet 3 : champ obligatoire manquant (id, type, origine, destination, t_scenario, t_mono_ns, payload)
+  rejet 4 : type de message inconnu : VOL_FANTOME
+  rejet 5 : payload.a : objets et tableaux imbriques interdits
+  rejet 6 : entier invalide a '1.5,"paylo'
+  rejet 7 : texte en trop apres le message
+  rejet 8 : champ inattendu : bonus
+  rejet 9 : echappement \u non gere
+[4] Limites : payload plein, ligne trop courte, types
+[5] Horloge du scenario
+
+TOUS LES TESTS PASSENT (0 echec(s))

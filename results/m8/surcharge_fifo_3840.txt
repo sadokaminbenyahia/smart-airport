@@ -1,0 +1,42 @@
+=== charge_x2 : A, C, D en 3 processus, IA active, acceleration x3840 ===
+
+=== Temps evenement -> decision (23 / 33 dans le budget) ===
+evenement  type          decision                           evt->dec   inj->dec     notif  budget
+evt-0004   QUEUE_LEVEL   TU711 retard -> G10                  26,3ms     31,0ms    26,4ms  400 ok
+evt-0008   QUEUE_LEVEL   TU712 retard -> G11                  86,6ms     87,7ms    86,7ms  400 ok
+evt-0011   FLIGHT_DELAY  TU713 retard -> G12                 145,3ms    149,6ms   145,4ms  400 ok
+evt-0017   QUEUE_LEVEL   TU714 retard -> G30                 186,7ms    193,2ms   186,8ms  400 ok
+evt-0021   QUEUE_LEVEL   TU715 retard -> G31                 246,6ms    249,8ms   246,6ms  400 ok
+evt-0021   QUEUE_LEVEL   TU711 file -> G10                   273,9ms    277,1ms   274,0ms  750 ok
+evt-0021   QUEUE_LEVEL   TU712 file -> G11                   280,5ms    283,7ms   280,7ms  750 ok
+evt-0021   QUEUE_LEVEL   TU713 file -> G12                   286,8ms    290,0ms   286,9ms  750 ok
+evt-0021   QUEUE_LEVEL   TU714 file -> G30                   294,3ms    297,5ms   294,4ms  750 ok
+evt-0021   QUEUE_LEVEL   TU715 file -> G31                   300,0ms    303,2ms   300,0ms  750 ok
+evt-0025   QUEUE_LEVEL   TU716 retard -> G32                 306,3ms    313,7ms   306,4ms  400 ok
+evt-0025   QUEUE_LEVEL   TU713 porte_hs -> G15               326,5ms    333,8ms   326,5ms  400 ok
+evt-0029   QUEUE_LEVEL   TU717 retard -> G33                 386,8ms    390,7ms   386,9ms  400 ok
+evt-0033   QUEUE_LEVEL   TU718 retard -> G34                 445,6ms    446,2ms   445,6ms  400 DEPASSE
+evt-0039   FLIGHT_DELAY  TU712 retard -> G11                 465,8ms    468,2ms   465,9ms  400 DEPASSE
+evt-0039   FLIGHT_DELAY  TU717 porte_hs -> G18               506,5ms    508,9ms   506,6ms  400 DEPASSE
+evt-0039   FLIGHT_DELAY  TU719 retard -> G35                 546,5ms    548,9ms   546,6ms  400 DEPASSE
+evt-0039   FLIGHT_DELAY  TU718 retard -> G34                 566,5ms    568,9ms   566,6ms  400 DEPASSE
+evt-0046   QUEUE_LEVEL   TU720 retard -> G36                 606,1ms    612,0ms   606,2ms  400 DEPASSE
+evt-0046   QUEUE_LEVEL   TU711 file -> G10                   652,9ms    658,8ms   653,0ms  750 ok
+evt-0046   QUEUE_LEVEL   TU712 file -> G11                   657,4ms    663,3ms   657,5ms  750 ok
+evt-0046   QUEUE_LEVEL   TU713 file -> G15                   661,4ms    667,3ms   661,5ms  750 ok
+evt-0046   QUEUE_LEVEL   TU714 file -> G30                   666,7ms    672,7ms   666,8ms  750 ok
+evt-0046   QUEUE_LEVEL   TU715 file -> G31                   671,1ms    677,0ms   671,1ms  750 ok
+evt-0046   QUEUE_LEVEL   TU716 file -> G32                   676,0ms    681,9ms   676,1ms  750 ok
+evt-0046   QUEUE_LEVEL   TU717 file -> G18                   679,8ms    685,7ms   679,9ms  750 ok
+evt-0046   QUEUE_LEVEL   TU718 file -> G34                   684,3ms    690,2ms   684,4ms  750 ok
+evt-0046   QUEUE_LEVEL   TU719 file -> G35                   687,5ms    693,4ms   687,6ms  750 ok
+evt-0046   QUEUE_LEVEL   TU720 file -> G36                   691,3ms    697,2ms   691,3ms  750 ok
+evt-0051   QUEUE_LEVEL   TU721 retard -> G37                 683,0ms    685,1ms   683,1ms  400 DEPASSE
+evt-0056   QUEUE_LEVEL   TU713 retard -> G15                 745,8ms    752,6ms   745,9ms  400 DEPASSE
+evt-0056   QUEUE_LEVEL   TU711 retard -> G10                 786,7ms    793,6ms   786,8ms  400 DEPASSE
+evt-0056   QUEUE_LEVEL   TU722 retard -> G38                 805,0ms    811,9ms   805,1ms  400 DEPASSE
+
+chronologie : results/m8/surcharge_fifo_3840/chronologie.png
+chronologie : results/m8/surcharge_fifo_3840/chronologie.md
+--- codes de sortie : a=0 c=0 d=0 (0 = aucune deadline manquee, 2 = depassement)
+--- journaux et mesures : results/m8/surcharge_fifo_3840

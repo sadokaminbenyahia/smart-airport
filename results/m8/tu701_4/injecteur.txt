@@ -1,0 +1,5 @@
+injecteur : scenario tu701, 3 evenement(s), debut 10:00:00, acceleration x60
+[10:05:00] envoye evt-0001 FLIGHT_DELAY -> A  (retard d'envoi 5.113 ms, t_mono_ns 263359068326)
+[10:10:00] envoye evt-0002 GATE_DOWN    -> A  (retard d'envoi 0.950 ms, t_mono_ns 268354904961)
+[10:10:00] envoye evt-0003 QUEUE_LEVEL  -> D  (retard d'envoi 1.139 ms, t_mono_ns 268355094369)
+injecteur : termine, retard d'envoi max 5.113 ms

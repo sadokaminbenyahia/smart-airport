@@ -1,0 +1,5 @@
+injecteur : scenario demo_prof, 3 evenement(s), debut 10:00:00, acceleration x60
+[10:05:00] envoye evt-0001 FLIGHT_DELAY -> A  (retard d'envoi 5.092 ms, t_mono_ns 592505334565)
+[10:08:00] envoye evt-0002 GATE_DOWN    -> A  (retard d'envoi 3.066 ms, t_mono_ns 595503309234)
+[10:10:00] envoye evt-0003 QUEUE_LEVEL  -> A  (retard d'envoi 2.134 ms, t_mono_ns 597502377145)
+injecteur : termine, retard d'envoi max 5.092 ms

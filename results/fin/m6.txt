@@ -1,0 +1,106 @@
+=== Ordre de reveil sur un semaphore ===
+### Correspondance risque -> priorite (common/bandes.h)
+
+| Risque | Ordre fixe | Ordre guidé |
+|---|---|---|
+| 0.84 | 40 | 46 |
+| 0.74 | 40 | 44 |
+| 0.17 | 40 | 33 |
+| 0.00 | 40 | 30 |
+| 1.00 | 40 | 49 |
+| inconnu (repli) | 40 | 40 |
+
+Bornage d'une priorite recue : 99 -> 49, 70 -> 49, -5 -> 30, NaN -> 30 (jamais hors de 30..49).
+
+### Ordre de reveil sur un semaphore (200 essais, coeur 0)
+
+Ordre d'endormissement : TU702, TU703, TU701 (le plus a risque arrive en dernier).
+
+| Bande | Priorités | Ordre attendu | Essais conformes | Autre ordre observé |
+|---|---|---|---|---|
+| fixe | 40, 40, 40 | TU702, TU703, TU701 | 200 / 200 | — |
+| guidée par le risque | 33, 44, 46 | TU701, TU703, TU702 | 200 / 200 | — |
+
+Les deux ordres sont respectes a chaque essai.
+=== Passe fixe : trois_vols, bande fixe, B normal ===
+[10:15:00]   +2535.149 ms T8   DECISION TU702 (retard) : porte G10, risque 0.167 [IA], normal, bande IA 40, T8 4.167 ms, bout en bout 4.197 ms
+[10:15:00]   +2535.178 ms T7   NOTIFICATION TU702 : 12 passagers en correspondance, debarquement porte G10, a pied vers G24 par G10>H>S1>G22>G24 (11.0 min de marche, 12.0 min de securite), porte de depart vers 12:07:36 : correspondance tenue
+[10:15:03]   +2558.329 ms T8   DECISION TU703 (retard) : porte G11, risque 0.741 [IA], PRIORITAIRE, bande IA 40, T8 7.159 ms, bout en bout 27.359 ms
+[10:15:03]   +2558.360 ms T6   TU703 attend un bus (bande 40), dernier bus utile a 11:23:06
+[10:15:05]   +2577.525 ms T8   DECISION TU701 (retard) : porte G12, risque 0.839 [IA], PRIORITAIRE, bande IA 40, T8 6.320 ms, bout en bout 46.558 ms
+[10:15:05]   +2577.550 ms T6   TU701 attend un bus (bande 40), dernier bus utile a 10:58:10
+[10:50:58]  +20520.608 ms T6   TU703 : bus B1 obtenu a 10:50:59 apres 35.9 min d'attente
+[10:50:58]  +20520.639 ms T7   NOTIFICATION TU703 [PRIORITAIRE] : 28 passagers en correspondance, debarquement porte G11, bus B1 vers G20 par G11>G12>H>S1>G20 (8.1 min de marche, 2.0 min de securite), porte de depart vers 11:12:18 : correspondance tenue
+[10:58:10]  +24114.553 ms T6   TU701 : aucun bus avant 10:58:10, le groupe marchera
+[10:58:10]  +24114.602 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, a pied vers G22 par G12>H>S1>G22 (7.9 min de marche, 12.0 min de securite), porte de depart vers 11:18:01 : correspondance MANQUEE
+Correspondances tenues : 40 / 75 passagers.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 5.481 ms, 99e centile 6.250 ms, max 6.266 ms
+
+=== Passe ia : trois_vols, bande ia, B normal ===
+[10:15:00]   +2545.331 ms T8   DECISION TU702 (retard) : porte G10, risque 0.167 [IA], normal, bande IA 33, T8 7.897 ms, bout en bout 7.969 ms
+[10:15:00]   +2545.377 ms T7   NOTIFICATION TU702 : 12 passagers en correspondance, debarquement porte G10, a pied vers G24 par G10>H>S1>G22>G24 (11.0 min de marche, 12.0 min de securite), porte de depart vers 12:07:36 : correspondance tenue
+[10:15:03]   +2564.467 ms T8   DECISION TU703 (retard) : porte G11, risque 0.741 [IA], PRIORITAIRE, bande IA 44, T8 6.903 ms, bout en bout 27.089 ms
+[10:15:03]   +2564.546 ms T6   TU703 attend un bus (bande 44), dernier bus utile a 11:23:06
+[10:15:05]   +2584.586 ms T8   DECISION TU701 (retard) : porte G12, risque 0.839 [IA], PRIORITAIRE, bande IA 46, T8 7.032 ms, bout en bout 47.190 ms
+[10:15:05]   +2584.644 ms T6   TU701 attend un bus (bande 46), dernier bus utile a 10:58:10
+[10:50:57]  +20520.459 ms T6   TU701 : bus B1 obtenu a 10:50:58 apres 35.9 min d'attente
+[10:50:57]  +20520.500 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:54:48 : correspondance tenue
+[11:00:57]  +25520.300 ms T6   TU703 : bus B2 obtenu a 11:00:58 apres 45.9 min d'attente
+[11:00:57]  +25520.318 ms T7   NOTIFICATION TU703 [PRIORITAIRE] : 28 passagers en correspondance, debarquement porte G11, bus B2 vers G20 par G11>G12>H>S1>G20 (8.1 min de marche, 2.0 min de securite), porte de depart vers 11:12:18 : correspondance tenue
+Correspondances tenues : 75 / 75 passagers.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 5.990 ms, 99e centile 6.893 ms, max 6.911 ms
+
+=== Passe ia_coupee : trois_vols, bande ia, B --muet ===
+[10:15:24]   +2738.292 ms T8   DECISION TU702 (retard) : porte G10, risque — [repli (delai IA depasse)], normal, bande IA 40, T8 200.245 ms, bout en bout 200.293 ms
+[10:15:24]   +2738.497 ms T7   NOTIFICATION TU702 : 12 passagers en correspondance, debarquement porte G10, a pied vers G24 par G10>H>S1>G22>G24 (11.0 min de marche, 12.0 min de securite), porte de depart vers 12:07:36 : correspondance tenue
+[10:15:28]   +2778.529 ms T8   DECISION TU703 (retard) : porte G11, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 220.236 ms, bout en bout 240.516 ms
+[10:15:28]   +2778.742 ms T6   TU703 attend un bus (bande 40), dernier bus utile a 11:23:06
+[10:15:31]   +2798.408 ms T8   DECISION TU701 (retard) : porte G12, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 220.251 ms, bout en bout 260.348 ms
+[10:15:31]   +2798.450 ms T6   TU701 attend un bus (bande 40), dernier bus utile a 10:58:10
+[10:50:57]  +20520.373 ms T6   TU703 : bus B1 obtenu a 10:50:58 apres 35.5 min d'attente
+[10:50:57]  +20520.399 ms T7   NOTIFICATION TU703 [PRIORITAIRE] : 28 passagers en correspondance, debarquement porte G11, bus B1 vers G20 par G11>G12>H>S1>G20 (8.1 min de marche, 2.0 min de securite), porte de depart vers 11:12:18 : correspondance tenue
+[10:58:10]  +24121.686 ms T6   TU701 : aucun bus avant 10:58:10, le groupe marchera
+[10:58:10]  +24121.725 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, a pied vers G22 par G12>H>S1>G22 (7.9 min de marche, 12.0 min de securite), porte de depart vers 11:18:01 : correspondance MANQUEE
+Correspondances tenues : 40 / 75 passagers.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001, MUET
+B : 0 prediction(s), 0 erreur(s) dont 0 file pleine, 3 requete(s) ignoree(s) (mode muet)
+
+=== Passe ia_lente : trois_vols, bande ia, B --lent 300 ===
+[10:15:24]   +2727.419 ms T8   DECISION TU702 (retard) : porte G10, risque — [repli (delai IA depasse)], normal, bande IA 40, T8 200.330 ms, bout en bout 200.394 ms
+[10:15:24]   +2727.613 ms T7   NOTIFICATION TU702 : 12 passagers en correspondance, debarquement porte G10, a pied vers G24 par G10>H>S1>G22>G24 (11.0 min de marche, 12.0 min de securite), porte de depart vers 12:07:36 : correspondance tenue
+[10:15:28]   +2767.428 ms T8   DECISION TU703 (retard) : porte G11, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 220.125 ms, bout en bout 240.384 ms
+[10:15:28]   +2767.598 ms T6   TU703 attend un bus (bande 40), dernier bus utile a 11:23:06
+[10:15:31]   +2787.518 ms T8   DECISION TU701 (retard) : porte G12, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 220.146 ms, bout en bout 260.373 ms
+[10:15:31]   +2787.565 ms T6   TU701 attend un bus (bande 40), dernier bus utile a 10:58:10
+[10:50:59]  +20520.189 ms T6   TU703 : bus B1 obtenu a 10:50:59 apres 35.5 min d'attente
+[10:50:59]  +20520.212 ms T7   NOTIFICATION TU703 [PRIORITAIRE] : 28 passagers en correspondance, debarquement porte G11, bus B1 vers G20 par G11>G12>H>S1>G20 (8.1 min de marche, 2.0 min de securite), porte de depart vers 11:12:18 : correspondance tenue
+[10:58:10]  +24110.375 ms T6   TU701 : aucun bus avant 10:58:10, le groupe marchera
+[10:58:10]  +24110.402 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, a pied vers G22 par G12>H>S1>G22 (7.9 min de marche, 12.0 min de securite), porte de depart vers 11:18:01 : correspondance MANQUEE
+Correspondances tenues : 40 / 75 passagers.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001, LENT +300 ms
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine, mode lent (+300 ms par inference) ; inference mediane 307.012 ms, 99e centile 307.273 ms, max 307.278 ms
+
+=== Passe fixe_tu701_premier : trois_vols_tu701_premier, bande fixe, B normal ===
+[10:15:00]   +2537.166 ms T8   DECISION TU701 (retard) : porte G12, risque 0.839 [IA], PRIORITAIRE, bande IA 40, T8 7.504 ms, bout en bout 7.555 ms
+[10:15:00]   +2537.201 ms T6   TU701 attend un bus (bande 40), dernier bus utile a 10:58:10
+[10:15:03]   +2559.354 ms T8   DECISION TU703 (retard) : porte G11, risque 0.741 [IA], PRIORITAIRE, bande IA 40, T8 9.449 ms, bout en bout 29.665 ms
+[10:15:03]   +2559.386 ms T6   TU703 attend un bus (bande 40), dernier bus utile a 11:23:06
+[10:15:03]   +2578.132 ms T8   DECISION TU702 (retard) : porte G10, risque 0.167 [IA], normal, bande IA 40, T8 8.149 ms, bout en bout 28.192 ms
+[10:15:03]   +2578.177 ms T7   NOTIFICATION TU702 : 12 passagers en correspondance, debarquement porte G10, a pied vers G24 par G10>H>S1>G22>G24 (11.0 min de marche, 12.0 min de securite), porte de depart vers 12:07:36 : correspondance tenue
+[10:50:56]  +20520.432 ms T6   TU701 : bus B1 obtenu a 10:50:56 apres 35.9 min d'attente
+[10:50:56]  +20520.466 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:54:46 : correspondance tenue
+[11:00:56]  +25520.396 ms T6   TU703 : bus B2 obtenu a 11:00:56 apres 45.9 min d'attente
+[11:00:56]  +25520.431 ms T7   NOTIFICATION TU703 [PRIORITAIRE] : 28 passagers en correspondance, debarquement porte G11, bus B2 vers G20 par G11>G12>H>S1>G20 (8.1 min de marche, 2.0 min de securite), porte de depart vers 11:12:18 : correspondance tenue
+Correspondances tenues : 75 / 75 passagers.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 6.852 ms, 99e centile 8.280 ms, max 8.309 ms
+
+=== Rapport ===
+rapport : results/m6.md, figure : results/m6/chronologie.png

@@ -1,0 +1,2 @@
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 6.309 ms, 99e centile 7.039 ms, max 7.054 ms

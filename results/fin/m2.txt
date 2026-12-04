@@ -1,0 +1,15 @@
+[1] PREDICT_REQ pour TU701
+  risk-req-0001 : risque 0.844, prioritaire True (seuil 0.2997), inference 6.242 ms, attente 0.385 ms, aller-retour 7.986 ms
+[2] 200 requetes une par une
+  aller-retour : mediane 3.372 ms, 99e centile 5.429 ms, max 5.993 ms
+  inference    : mediane 2.992 ms, 99e centile 4.835 ms, max 5.520 ms
+[3] Rafale de 40 requetes envoyees d'un coup
+  25 servies, 15 refusees (file pleine), attente max dans la file 74.990 ms
+[4] Requete incomplete
+  erreur renvoyee : variable absente : correspondances
+
+TU701 jugee prioritaire avec un risque eleve : OK
+
+=== Noeud B (results/m2_serveur.txt) ===
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : 226 prediction(s), 16 erreur(s) dont 15 file pleine ; inference mediane 3.011 ms, 99e centile 6.362 ms, max 6.555 ms

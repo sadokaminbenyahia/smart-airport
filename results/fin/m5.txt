@@ -1,0 +1,39 @@
+simulateur : tous les tests passent (R = 5, 15, 40 ; A/B : RM echoue, EDF passe ; noeud A x4 : T5 R = 52 ms en RM, 12 ms en DM)
+sched_rt_runtime_us = 950000 (sur 1000000)
+=== Jeux de reference ===
+  enonce_rm : : 80 jobs, 0 echeance(s) manquee(s)
+  enonce_dm : : 80 jobs, 0 echeance(s) manquee(s)
+  enonce_edf : : 80 jobs, 0 echeance(s) manquee(s), 0 changement(s) de priorite
+  cours_ab_rm : : 240 jobs, 92 echeance(s) manquee(s)
+  cours_ab_edf : : 240 jobs, 159 echeance(s) manquee(s), 400 changement(s) de priorite
+  cours_ab_95_rm : : 240 jobs, 35 echeance(s) manquee(s)
+  cours_ab_95_edf : : 240 jobs, 10 echeance(s) manquee(s), 400 changement(s) de priorite
+  noeud_a_x4_rm : : 152 jobs, 10 echeance(s) manquee(s)
+  noeud_a_x4_dm : : 152 jobs, 0 echeance(s) manquee(s)
+=== Montee en charge (noeud A, U = 0,5 .. 1,2, 2 s par essai) ===
+  charge_rm_50 : : 152 jobs, 0 echeance(s) manquee(s)
+  charge_dm_50 : : 152 jobs, 0 echeance(s) manquee(s)
+  charge_edf_50 : : 152 jobs, 0 echeance(s) manquee(s), 130 changement(s) de priorite
+  charge_rm_60 : : 152 jobs, 10 echeance(s) manquee(s)
+  charge_dm_60 : : 152 jobs, 0 echeance(s) manquee(s)
+  charge_edf_60 : : 152 jobs, 0 echeance(s) manquee(s), 130 changement(s) de priorite
+  charge_rm_70 : : 152 jobs, 10 echeance(s) manquee(s)
+  charge_dm_70 : : 152 jobs, 0 echeance(s) manquee(s)
+  charge_edf_70 : : 152 jobs, 0 echeance(s) manquee(s), 130 changement(s) de priorite
+  charge_rm_80 : : 152 jobs, 10 echeance(s) manquee(s)
+  charge_dm_80 : : 152 jobs, 0 echeance(s) manquee(s)
+  charge_edf_80 : : 152 jobs, 0 echeance(s) manquee(s), 133 changement(s) de priorite
+  charge_rm_90 : : 152 jobs, 10 echeance(s) manquee(s)
+  charge_dm_90 : : 152 jobs, 1 echeance(s) manquee(s)
+  charge_edf_90 : : 152 jobs, 0 echeance(s) manquee(s), 160 changement(s) de priorite
+  charge_rm_100 : : 152 jobs, 12 echeance(s) manquee(s)
+  charge_dm_100 : : 152 jobs, 12 echeance(s) manquee(s)
+  charge_edf_100 : : 152 jobs, 50 echeance(s) manquee(s), 255 changement(s) de priorite
+  charge_rm_110 : : 152 jobs, 32 echeance(s) manquee(s)
+  charge_dm_110 : : 152 jobs, 22 echeance(s) manquee(s)
+  charge_edf_110 : : 152 jobs, 135 echeance(s) manquee(s), 243 changement(s) de priorite
+  charge_rm_120 : : 152 jobs, 32 echeance(s) manquee(s)
+  charge_dm_120 : : 152 jobs, 31 echeance(s) manquee(s)
+  charge_edf_120 : : 152 jobs, 142 echeance(s) manquee(s), 229 changement(s) de priorite
+=== Rapport ===
+rapport : results/m5/m5.md

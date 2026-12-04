@@ -1,0 +1,286 @@
+{
+  "nom": "charge_x1",
+  "description": "Charge x1 : 6 vols perturbés en 20 minutes (8 retards, 1 panne(s) de porte, 1 réparation(s), file mesurée toutes les 60 s). Généré par sim/generer_charge.py.",
+  "debut": "10:00:00",
+  "acceleration": 60,
+  "donnees": "scenarios/aeroport_charge",
+  "evenements": [
+    {
+      "t": "10:01:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 39
+      }
+    },
+    {
+      "t": "10:01:16",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU711",
+        "retard_min": 25,
+        "passagers": 180,
+        "correspondances": 31
+      }
+    },
+    {
+      "t": "10:02:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 75
+      }
+    },
+    {
+      "t": "10:03:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 107
+      }
+    },
+    {
+      "t": "10:04:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 154
+      }
+    },
+    {
+      "t": "10:04:10",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU713",
+        "retard_min": 30,
+        "passagers": 150,
+        "correspondances": 16
+      }
+    },
+    {
+      "t": "10:05:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 126
+      }
+    },
+    {
+      "t": "10:06:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 88
+      }
+    },
+    {
+      "t": "10:07:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 63
+      }
+    },
+    {
+      "t": "10:07:17",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU715",
+        "retard_min": 25,
+        "passagers": 150,
+        "correspondances": 37
+      }
+    },
+    {
+      "t": "10:08:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 99
+      }
+    },
+    {
+      "t": "10:09:00",
+      "type": "GATE_DOWN",
+      "destination": "A",
+      "payload": {
+        "porte": "G12",
+        "cause": "panne"
+      }
+    },
+    {
+      "t": "10:09:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 164
+      }
+    },
+    {
+      "t": "10:10:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 123
+      }
+    },
+    {
+      "t": "10:10:15",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU717",
+        "retard_min": 10,
+        "passagers": 240,
+        "correspondances": 20
+      }
+    },
+    {
+      "t": "10:11:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 37
+      }
+    },
+    {
+      "t": "10:12:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 70
+      }
+    },
+    {
+      "t": "10:13:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 107
+      }
+    },
+    {
+      "t": "10:13:05",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU719",
+        "retard_min": 15,
+        "passagers": 150,
+        "correspondances": 25
+      }
+    },
+    {
+      "t": "10:13:24",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU719",
+        "retard_min": 45,
+        "passagers": 150,
+        "correspondances": 25
+      }
+    },
+    {
+      "t": "10:14:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 151
+      }
+    },
+    {
+      "t": "10:14:06",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU711",
+        "retard_min": 35,
+        "passagers": 180,
+        "correspondances": 31
+      }
+    },
+    {
+      "t": "10:15:00",
+      "type": "GATE_RELEASE",
+      "destination": "A",
+      "payload": {
+        "porte": "G12",
+        "cause": "reparee"
+      }
+    },
+    {
+      "t": "10:15:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 128
+      }
+    },
+    {
+      "t": "10:16:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 95
+      }
+    },
+    {
+      "t": "10:16:14",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU721",
+        "retard_min": 40,
+        "passagers": 200,
+        "correspondances": 14
+      }
+    },
+    {
+      "t": "10:17:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 62
+      }
+    },
+    {
+      "t": "10:18:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 98
+      }
+    },
+    {
+      "t": "10:19:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 162
+      }
+    }
+  ]
+}

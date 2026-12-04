@@ -1,0 +1,12 @@
+=== demo_prof : A, C, D en 1 processus, IA active, acceleration x60 ===
+
+=== Temps evenement -> decision (3 / 3 dans le budget) ===
+evenement  type          decision                           evt->dec   inj->dec     notif  budget
+evt-0001   FLIGHT_DELAY  TU701 retard -> G12                   6,8ms      7,2ms     6,9ms  400 ok
+evt-0002   GATE_DOWN     TU701 porte_hs -> G15                 4,9ms      5,1ms     4,9ms  400 ok
+evt-0003   QUEUE_LEVEL   TU701 file -> G15                   470,0ms    470,3ms   470,0ms  750 ok
+
+chronologie : results/m8/demo_prof_un_3/chronologie.png
+chronologie : results/m8/demo_prof_un_3/chronologie.md
+--- codes de sortie : all=0 (0 = aucune deadline manquee, 2 = depassement)
+--- journaux et mesures : results/m8/demo_prof_un_3

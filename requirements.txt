@@ -1,0 +1,7 @@
+# Noeud B (IA) et outils d'analyse - environnement Python sous WSL
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+markdown        # rapport assemble (make rapport)

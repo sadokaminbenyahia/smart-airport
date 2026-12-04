@@ -1,0 +1,4 @@
+# Fins de ligne Unix pour tout ce qui s'execute sous WSL
+* text=auto eol=lf
+*.joblib binary
+*.png binary

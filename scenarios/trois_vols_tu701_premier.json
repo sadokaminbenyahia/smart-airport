@@ -1,0 +1,52 @@
+{
+  "nom": "trois_vols_tu701_premier",
+  "description": "M6, controle : meme situation que trois_vols, mais TU701 est annonce en premier (TU701, TU703, TU702). L'ordre d'arrivee est alors deja l'ordre du risque.",
+  "debut": "10:10:00",
+  "acceleration": 120,
+  "bus_occupes": "10:50,11:00,12:30,12:30,12:30",
+  "evenements": [
+    {
+      "t": "10:12:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "D",
+      "payload": {
+        "zone": "S1",
+        "personnes": 120
+      }
+    },
+    {
+      "t": "10:15:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU701",
+        "retard_min": 20,
+        "passagers": 240,
+        "correspondances": 35
+      }
+    },
+    {
+      "t": "10:15:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU703",
+        "retard_min": 36,
+        "passagers": 200,
+        "correspondances": 28
+      }
+    },
+    {
+      "t": "10:15:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU702",
+        "retard_min": 68,
+        "passagers": 180,
+        "correspondances": 12
+      }
+    }
+  ],
+  "programme": "scenarios/aeroport (vols, portes, zone S1, graphe des portes)"
+}

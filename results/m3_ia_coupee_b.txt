@@ -1,0 +1,2 @@
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001, MUET
+B : 0 prediction(s), 0 erreur(s) dont 0 file pleine, 3 requete(s) ignoree(s) (mode muet)

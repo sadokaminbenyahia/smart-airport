@@ -1,0 +1,10 @@
+make[1]: Entering directory '/mnt/c/Users/Sadak/Desktop/Project STR/smart-airport'
+mkdir -p build
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers common/protocole.c common/net.c common/rt.c common/horloge.c common/tache.c common/file.c common/journal.c common/graphe.c common/config.c common/reseau.c node_a_edge/main.c node_a_edge/routage.c node_a_edge/vols.c node_a_edge/gates.c node_a_edge/tasks.c node_c_decision/decision.c node_d_passagers/passagers.c -o build/airport -pthread -lrt -lm
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers tests/rt_check.c -o build/rt_check -pthread -lrt -lm
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers tests/test_protocole.c common/protocole.c -o build/test_protocole -pthread -lrt -lm
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers tests/test_gates.c node_a_edge/gates.c common/config.c common/graphe.c              common/rt.c common/horloge.c -o build/test_gates -pthread -lrt -lm
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers node_a_edge/sched.c common/rt.c common/horloge.c -o build/sched -pthread -lrt -lm
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers tests/test_bande.c common/rt.c common/horloge.c -o build/test_bande -pthread -lrt -lm
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2 -g -pthread -Icommon -Inode_a_edge -Inode_c_decision -Inode_d_passagers tests/banc_reseau.c common/net.c common/protocole.c common/rt.c common/horloge.c -o build/banc_reseau -pthread -lrt -lm
+make[1]: Leaving directory '/mnt/c/Users/Sadak/Desktop/Project STR/smart-airport'

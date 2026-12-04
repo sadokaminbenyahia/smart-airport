@@ -1,0 +1,27 @@
+=== Passe tu701 ===
+[10:05:00]   +5048.950 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 7.753 ms, bout en bout 7.808 ms
+[10:05:00]   +5048.999 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:51:35 : correspondance tenue
+[10:10:00]  +10041.257 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10041.300 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:00]  +10050.195 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 8.906 ms, bout en bout 8.989 ms
+[10:10:00]  +10050.239 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:51:15 : correspondance tenue
+[10:10:29]  +10528.820 ms T8   DECISION TU701 (file) : porte G15, risque 0.844 [IA], PRIORITAIRE, bande IA 46, T8 8.317 ms, bout en bout 487.601 ms
+[10:10:29]  +10528.869 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:51:15 : correspondance tenue
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 7.330 ms, 99e centile 7.912 ms, max 7.924 ms
+
+=== Passe ia_coupee ===
+[10:05:12]   +5230.677 ms T8   DECISION TU701 (retard) : porte G12, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 200.284 ms, bout en bout 200.319 ms
+[10:05:12]   +5230.738 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:51:35 : correspondance tenue
+[10:10:00]  +10029.496 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10029.545 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:12]  +10229.671 ms T8   DECISION TU701 (porte_hs) : porte G15, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 200.141 ms, bout en bout 200.219 ms
+[10:10:12]  +10229.721 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:51:15 : correspondance tenue
+[10:10:41]  +10720.664 ms T8   DECISION TU701 (file) : porte G15, risque — [repli (delai IA depasse)], PRIORITAIRE, bande IA 40, T8 200.143 ms, bout en bout 691.211 ms
+[10:10:41]  +10720.694 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:51:15 : correspondance tenue
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001, MUET
+B : 0 prediction(s), 0 erreur(s) dont 0 file pleine, 3 requete(s) ignoree(s) (mode muet)
+
+Mesures : results/m3_tu701.md, results/m3_ia_coupee.md ; journaux : results/m3_*.log

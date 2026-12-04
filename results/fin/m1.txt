@@ -1,0 +1,81 @@
+injecteur : scenario tu701, 3 evenement(s), debut 10:00:00, acceleration x60
+[10:05:00] envoye evt-0001 FLIGHT_DELAY -> A  (retard d'envoi 0.161 ms, t_mono_ns 193415988469)
+[10:10:00] envoye evt-0002 GATE_DOWN    -> A  (retard d'envoi 5.298 ms, t_mono_ns 198421125693)
+[10:10:00] envoye evt-0003 QUEUE_LEVEL  -> D  (retard d'envoi 5.554 ms, t_mono_ns 198421382051)
+injecteur : termine, retard d'envoi max 5.554 ms
+
+=== Sortie de airport (results/m1_tu701.txt) ===
+airport : role all (noeud(s) ACD), 3 vol(s) au programme, IA 127.0.0.1, cpu 0, SCHED_OTHER demande, bande IA guidee
+airport : origine du journal 188386444090 ns (CLOCK_MONOTONIC)
+[--:--:--]      +0.742 ms C    noeud B injoignable (127.0.0.1:5001) : repli tant qu'il ne repond pas
+[--:--:--]      +1.293 ms T0   en attente du simulateur sur le port 5000
+[--:--:--]     +20.276 ms T2   zone S1 : 40 personnes, attente 4.0 min publiee
+[--:--:--]     +20.285 ms T8   attente a la securite : 4.0 min
+[--:--:--]     +29.400 ms T0   simulateur connecte (127.0.0.1:39444)
+[10:05:00]   +5029.957 ms T0   recu evt-0001 FLIGHT_DELAY (transit 0.366 ms) vol=TU701 retard_min=20 passagers=240 correspondances=35
+[10:05:00]   +5030.183 ms T8   DECISION TU701 (retard) : porte G12, risque — [repli (IA injoignable)], PRIORITAIRE, bande IA 40, T8 0.195 ms, bout en bout 0.252 ms
+[10:05:00]   +5030.185 ms T8   {"id":"C-0004","type":"DECISION","origine":"C","destination":"J","t_scenario":"10:05:00","t_mono_ns":193416606500,"payload":{"vol":"TU701","cause":"retard","source":"repli (IA injoignable)","risque":-1,"prioritaire":true,"bande":40,"porte":"G12","porte_depart":"G22","marge_min":35,"attente_ia_ms":0.156,"r_t8_ms":0.195,"bout_en_bout_ms":0.252}}
+[10:05:00]   +5030.214 ms T6   TU701 : G12>H>S1>G22, 550 m, 7.9 min de marche + 4.0 min de securite, bande IA 40, demande un bus
+[10:05:00]   +5030.218 ms T6   TU701 attend un bus (bande 40), dernier bus utile a 10:58:10
+[10:05:00]   +5030.220 ms T6   TU701 : bus B1 obtenu a 10:05:00 apres 0.0 min d'attente
+[10:05:00]   +5030.236 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:51:35 : correspondance tenue
+[10:05:00]   +5030.238 ms T7   TU701 : notification 0.328 ms apres l'evenement d'origine
+[10:10:00]  +10034.975 ms T0   recu evt-0002 GATE_DOWN (transit 0.264 ms) porte=G12 cause=passerelle en panne
+[10:10:00]  +10035.001 ms T0   evenement arrive 19.950 ms avant Tmin : libere a derniere + 20 ms
+[10:10:00]  +10035.036 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10035.037 ms T5   TU701 perd sa porte G12 : reaffectation demandee a C
+[10:10:00]  +10035.229 ms T8   DECISION TU701 (porte_hs) : porte G15, risque — [repli (IA injoignable)], PRIORITAIRE, bande IA 40, T8 0.163 ms, bout en bout 0.261 ms
+[10:10:00]  +10035.236 ms T8   {"id":"C-0010","type":"DECISION","origine":"C","destination":"J","t_scenario":"10:10:00","t_mono_ns":198421650266,"payload":{"vol":"TU701","cause":"porte_hs","source":"repli (IA injoignable)","risque":-1,"prioritaire":true,"bande":40,"porte":"G15","porte_depart":"G22","marge_min":35,"attente_ia_ms":0.11,"r_t8_ms":0.163,"bout_en_bout_ms":0.261}}
+[10:10:00]  +10035.241 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:00]  +10035.257 ms T6   TU701 : G15>H>S1>G22, 450 m, 6.4 min de marche + 4.0 min de securite, bande IA 40
+[10:10:00]  +10035.273 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:51:15 : correspondance tenue
+[10:10:00]  +10035.276 ms T7   TU701 : notification 0.330 ms apres l'evenement d'origine
+[10:10:01]  +10055.076 ms T0   recu evt-0003 QUEUE_LEVEL (transit 0.058 ms) zone=S1 personnes=120
+[10:10:01]  +10055.177 ms T0   fin de la session 1 du simulateur
+[10:10:29]  +10520.468 ms T2   zone S1 : 120 personnes, attente 12.0 min publiee
+[10:10:29]  +10520.526 ms T8   attente a la securite : 12.0 min
+[10:10:29]  +10520.701 ms T6   TU701 : G15>H>S1>G22, 450 m, 6.4 min de marche + 12.0 min de securite, bande IA 40
+[10:10:29]  +10520.719 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:51:15 : correspondance tenue
+[10:10:29]  +10520.723 ms T7   TU701 : notification 485.726 ms apres l'evenement d'origine
+[10:10:29]  +10520.802 ms T8   DECISION TU701 (file) : porte G15, risque — [repli (IA injoignable)], PRIORITAIRE, bande IA 40, T8 0.319 ms, bout en bout 485.781 ms
+[10:10:29]  +10520.806 ms T8   {"id":"C-0015","type":"DECISION","origine":"C","destination":"J","t_scenario":"10:10:29","t_mono_ns":198907221599,"payload":{"vol":"TU701","cause":"file","source":"repli (IA injoignable)","risque":-1,"prioritaire":true,"bande":40,"porte":"G15","porte_depart":"G22","marge_min":35,"attente_ia_ms":0.142,"r_t8_ms":0.319,"bout_en_bout_ms":485.781}}
+
+## Bilan de l'execution
+
+Noeud(s) : ACD. Ordonnancement : SCHED_OTHER (sans droits root), un seul coeur, bande IA guidee par le risque. Journal : 0 entree(s) perdue(s).
+
+### Taches
+
+| Tâche | Nœud | Rôle | Type | Prio | P ou Tmin (ms) | D (ms) | Activations | C estimé (ms) | C max mesuré (ms) | C moyen (ms) | R max (ms) | R moyen (ms) | Dépassements | Retardées par Tmin |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | A | Acquisition des événements | sporadique | 85 | 20 | 20 | 3 | 1.000 | 0.044 | 0.035 | 0.287 | 0.157 | 0 | 1 |
+| T5 | A | Alerte critique (porte HS) | sporadique | 80 | 200 | 50 | 1 | 2.000 | 0.031 | 0.031 | 0.084 | 0.084 | 0 | 0 |
+| T1 | A | Surveillance des vols | périodique | 75 | 100 | 100 | 116 | 5.000 | 0.025 | 0.006 | 0.623 | 0.220 | 0 | 0 |
+| T4 (×3) | A | Allocation des portes | sporadique | 74 | 100 | 100 | 1 | 3.000 | 0.017 | 0.017 | 0.186 | 0.186 | 0 | 0 |
+| T8 | C | Décision (attente IA comprise) | sporadique | 70 | 100 | 250 | 4 | 2.000 | 0.201 | 0.142 | 0.350 | 0.196 | 0 | 0 |
+| T6 (×4) | D | Chemin du groupe (bande IA) | sporadique | 40 | 100 | 300 | 3 | 10.000 | 0.015 | 0.012 | 0.058 | 0.046 | 0 | 0 |
+| T2 | D | Files de sécurité | périodique | 55 | 500 | 500 | 24 | 20.000 | 0.071 | 0.008 | 0.441 | 0.249 | 0 | 0 |
+| T7 | D | Notification (bande IA) | sporadique | 40 | 100 | 500 | 3 | 2.000 | 0.009 | 0.008 | 0.018 | 0.016 | 0 | 0 |
+| T9 | A | Vidage du journal | périodique | 10 | 1000 | 1000 | 12 | 5.000 | 0.208 | 0.038 | 0.427 | 0.224 | 0 | 0 |
+
+### Decisions
+
+| Heure | Vol | Cause | Porte | Risque | Source | Prioritaire | Bande IA | Attente IA (ms) | R de T8 (ms) | Bout en bout (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10:05:00 | TU701 | retard | G12 | — | repli (IA injoignable) | oui | 40 | 0.156 | 0.195 | 0.252 |
+| 10:10:00 | TU701 | porte_hs | G15 | — | repli (IA injoignable) | oui | 40 | 0.110 | 0.163 | 0.261 |
+| 10:10:29 | TU701 | file | G15 | — | repli (IA injoignable) | oui | 40 | 0.142 | 0.319 | 485.781 |
+
+### Groupes en correspondance
+
+| Vol | Passagers | Risque | Bande IA | Transport | Rang bus | Demande du bus | Bus obtenu | Groupe prêt | Arrivée porte de départ | Fermeture | Correspondance | Notification | Événement → notification (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| TU701 | 35 | — | 40 | bus B1 | 1 | 10:05:00 | 10:05:00 | 10:47:45 | 10:51:15 | 11:02:00 | tenue | 10:05:00 | 0.3 |
+
+Correspondances tenues : 35 / 35 passagers.
+
+Bus libres : 4 / 5.
+
+Etat final des portes : G10:TU702 G11:TU703 G12:HS G15:TU701 G18:libre.
+Controle du moniteur des portes : coherent.
+Tri a l'entree de T0 : 0 mesure(s) de file remplacee(s) par une plus recente, 0 evenement(s) traite(s) avant un plus ancien (aucune attente devant T0, ou --entree fifo).

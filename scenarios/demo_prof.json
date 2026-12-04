@@ -1,0 +1,38 @@
+{
+  "nom": "demo_prof",
+  "description": "Scenario de demonstration : TU701 annonce 25 min de retard, la porte G12 tombe en panne, puis la file de securite monte a 150 personnes.",
+  "debut": "10:00:00",
+  "acceleration": 60,
+  "evenements": [
+    {
+      "t": "10:05:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU701",
+        "retard_min": 25,
+        "passagers": 240,
+        "correspondances": 35
+      }
+    },
+    {
+      "t": "10:08:00",
+      "type": "GATE_DOWN",
+      "destination": "A",
+      "payload": {
+        "porte": "G12",
+        "cause": "passerelle en panne"
+      }
+    },
+    {
+      "t": "10:10:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "A",
+      "payload": {
+        "zone": "S1",
+        "personnes": 150
+      }
+    }
+  ],
+  "programme": "scenarios/aeroport (vols, portes, zone S1, graphe des portes)"
+}

@@ -1,0 +1,38 @@
+{
+  "nom": "tu701",
+  "description": "Scenario de reference de l'enonce : TU701 annonce 20 min de retard, puis la porte G12 tombe en panne et la file de securite atteint 120 personnes.",
+  "debut": "10:00:00",
+  "acceleration": 60,
+  "evenements": [
+    {
+      "t": "10:05:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU701",
+        "retard_min": 20,
+        "passagers": 240,
+        "correspondances": 35
+      }
+    },
+    {
+      "t": "10:10:00",
+      "type": "GATE_DOWN",
+      "destination": "A",
+      "payload": {
+        "porte": "G12",
+        "cause": "passerelle en panne"
+      }
+    },
+    {
+      "t": "10:10:00",
+      "type": "QUEUE_LEVEL",
+      "destination": "D",
+      "payload": {
+        "zone": "S1",
+        "personnes": 120
+      }
+    }
+  ],
+  "programme": "scenarios/aeroport (vols, portes, zone S1, graphe des portes)"
+}

@@ -1,0 +1,58 @@
+{
+  "nom": "portes_concurrentes",
+  "description": "M4 : deux portes tombent en panne au meme instant. TU701 (G12) et TU702 (G10) perdent leur porte et deux threads du pool T4 cherchent en meme temps une porte libre ; G15 est la plus proche pour les deux. Le moniteur doit donner G15 a l'un et G18 a l'autre, jamais G15 aux deux. G12, reparee, est rendue a 10:20.",
+  "debut": "10:00:00",
+  "acceleration": 60,
+  "evenements": [
+    {
+      "t": "10:05:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU701",
+        "retard_min": 20,
+        "passagers": 240,
+        "correspondances": 35
+      }
+    },
+    {
+      "t": "10:08:00",
+      "type": "FLIGHT_DELAY",
+      "destination": "A",
+      "payload": {
+        "vol": "TU702",
+        "retard_min": 15,
+        "passagers": 180,
+        "correspondances": 12
+      }
+    },
+    {
+      "t": "10:10:00",
+      "type": "GATE_DOWN",
+      "destination": "A",
+      "payload": {
+        "porte": "G12",
+        "cause": "passerelle en panne"
+      }
+    },
+    {
+      "t": "10:10:00",
+      "type": "GATE_DOWN",
+      "destination": "A",
+      "payload": {
+        "porte": "G10",
+        "cause": "coupure electrique"
+      }
+    },
+    {
+      "t": "10:20:00",
+      "type": "GATE_RELEASE",
+      "destination": "A",
+      "payload": {
+        "porte": "G12",
+        "cause": "passerelle reparee"
+      }
+    }
+  ],
+  "programme": "scenarios/aeroport (vols, portes, zone S1, graphe des portes)"
+}

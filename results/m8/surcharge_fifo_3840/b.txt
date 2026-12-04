@@ -1,0 +1,39 @@
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : connexion de 127.0.0.1:50368
+B : 127.0.0.1:50368 deconnecte
+B : connexion de 127.0.0.1:50370
+B : C-0001 TU711 risque 0.052 (normal) inference 5.540 ms, attente 0.263 ms
+B : C-0004 TU712 risque 0.434 (prioritaire) inference 5.378 ms, attente 0.356 ms
+B : C-0007 TU713 risque 0.037 (normal) inference 4.613 ms, attente 0.265 ms
+B : C-0010 TU714 risque 0.030 (normal) inference 5.584 ms, attente 0.330 ms
+B : C-0013 TU715 risque 0.030 (normal) inference 5.634 ms, attente 0.295 ms
+B : C-0016 TU711 risque 0.051 (normal) inference 5.396 ms, attente 0.262 ms
+B : C-0019 TU712 risque 0.755 (prioritaire) inference 4.560 ms, attente 1.647 ms
+B : C-0022 TU713 risque 0.040 (normal) inference 4.658 ms, attente 1.236 ms
+B : C-0025 TU714 risque 0.032 (normal) inference 4.554 ms, attente 2.524 ms
+B : C-0028 TU715 risque 0.028 (normal) inference 4.322 ms, attente 0.965 ms
+B : C-0031 TU716 risque 0.038 (normal) inference 5.622 ms, attente 0.211 ms
+B : C-0035 TU713 risque 0.028 (normal) inference 5.676 ms, attente 0.224 ms
+B : C-0038 TU717 risque 0.030 (normal) inference 5.805 ms, attente 0.251 ms
+B : C-0041 TU718 risque 0.137 (normal) inference 4.755 ms, attente 0.286 ms
+B : C-0044 TU712 risque 0.967 (prioritaire) inference 4.937 ms, attente 0.220 ms
+B : C-0048 TU717 risque 0.032 (normal) inference 5.641 ms, attente 0.232 ms
+B : C-0051 TU719 risque 0.042 (normal) inference 5.539 ms, attente 0.470 ms
+B : C-0054 TU718 risque 0.071 (normal) inference 5.544 ms, attente 0.334 ms
+B : C-0057 TU720 risque 0.215 (normal) inference 5.308 ms, attente 0.234 ms
+B : C-0060 TU711 risque 0.049 (normal) inference 4.849 ms, attente 0.262 ms
+B : C-0063 TU712 risque 0.946 (prioritaire) inference 3.521 ms, attente 0.709 ms
+B : C-0066 TU713 risque 0.031 (normal) inference 3.201 ms, attente 0.539 ms
+B : C-0069 TU714 risque 0.032 (normal) inference 2.911 ms, attente 2.213 ms
+B : C-0072 TU715 risque 0.027 (normal) inference 2.706 ms, attente 1.416 ms
+B : C-0075 TU716 risque 0.045 (normal) inference 3.189 ms, attente 1.562 ms
+B : C-0078 TU717 risque 0.033 (normal) inference 2.958 ms, attente 0.600 ms
+B : C-0081 TU718 risque 0.069 (normal) inference 2.571 ms, attente 1.724 ms
+B : C-0084 TU719 risque 0.039 (normal) inference 2.687 ms, attente 0.355 ms
+B : C-0087 TU720 risque 0.230 (normal) inference 3.240 ms, attente 0.295 ms
+B : C-0090 TU721 risque 0.788 (prioritaire) inference 2.778 ms, attente 0.091 ms
+B : C-0093 TU713 risque 0.686 (prioritaire) inference 5.126 ms, attente 0.256 ms
+B : C-0096 TU711 risque 0.486 (prioritaire) inference 5.823 ms, attente 0.384 ms
+B : C-0099 TU722 risque 0.859 (prioritaire) inference 4.526 ms, attente 0.152 ms
+B : 127.0.0.1:50370 deconnecte
+B : 33 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 4.755 ms, 99e centile 5.818 ms, max 5.823 ms

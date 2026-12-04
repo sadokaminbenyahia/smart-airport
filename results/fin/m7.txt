@@ -1,0 +1,104 @@
+=== tu701_all : tu701 dans un seul processus ===
+[10:05:00]   +5057.839 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 6.665 ms, bout en bout 6.712 ms
+[10:05:00]   +5057.878 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de secu
+[10:10:00]  +10051.114 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10051.156 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:00]  +10057.640 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 6.498 ms, bout en bout 6.582 ms
+[10:10:00]  +10057.677 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[10:10:28]  +10527.456 ms T8   DECISION TU701 (file) : porte G15, risque 0.844 [IA], PRIORITAIRE, bande IA 46, T8 6.927 ms, bout en bout 476.376 ms
+[10:10:28]  +10527.494 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+--- code de sortie : 0
+
+=== tu701 : tu701 reparti (A, C, D en processus separes) ===
+[--:--:--]      +1.615 ms NET  liaison avec C etablie
+[--:--:--]      +3.519 ms NET  liaison avec D etablie
+[10:10:00]  +10156.114 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10156.361 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:05:00]   +5057.839 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 6.665 ms, bout en bout 6.712 ms
+[10:05:00]   +5057.878 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de secu
+[10:10:00]  +10051.114 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10051.156 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:00]  +10057.640 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 6.498 ms, bout en bout 6.582 ms
+[10:10:00]  +10057.677 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[10:10:28]  +10527.456 ms T8   DECISION TU701 (file) : porte G15, risque 0.844 [IA], PRIORITAIRE, bande IA 46, T8 6.927 ms, bout en bout 476.376 ms
+[10:10:28]  +10527.494 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[--:--:--]      +1.342 ms NET  liaison avec A etablie
+[--:--:--]      +3.510 ms NET  liaison avec D etablie
+[10:05:00]   +5164.011 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 7.244 ms, bout en bout 7.409 ms
+[10:10:00]  +10163.464 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 7.234 ms, bout en bout 7.435 ms
+[10:10:22]  +10537.520 ms T8   DECISION TU701 (file) : porte G15, risque 0.844 [IA], PRIORITAIRE, bande IA 46, T8 4.503 ms, bout en bout 381.484 ms
+[10:11:33]  +11719.798 ms NET  liaison avec A perdue
+[--:--:--]      +0.845 ms NET  liaison avec A etablie
+[--:--:--]      +1.047 ms NET  liaison avec C etablie
+[10:05:00]   +5162.148 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de secu
+[10:10:00]  +10161.579 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[10:10:22]  +10535.615 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[10:11:33]  +11718.137 ms NET  liaison avec A perdue
+--- codes de sortie A C D : 0 0 0 (0 = aucune deadline manquee)
+
+=== trois_vols : trois_vols reparti (A, C, D en processus separes) ===
+[--:--:--]      +2.432 ms NET  liaison avec C etablie
+[--:--:--]      +3.453 ms NET  liaison avec D etablie
+[--:--:--]      +1.606 ms NET  liaison avec A etablie
+[--:--:--]      +3.884 ms NET  liaison avec D etablie
+[10:15:01]   +2668.659 ms T8   DECISION TU702 (retard) : porte G10, risque 0.167 [IA], normal, bande IA 33, T8 8.264 ms, bout en bout 8.402 ms
+[10:15:03]   +2689.232 ms T8   DECISION TU703 (retard) : porte G11, risque 0.741 [IA], PRIORITAIRE, bande IA 44, T8 8.501 ms, bout en bout 28.556 ms
+[10:15:05]   +2708.031 ms T8   DECISION TU701 (retard) : porte G12, risque 0.839 [IA], PRIORITAIRE, bande IA 46, T8 6.996 ms, bout en bout 27.429 ms
+[11:29:09]  +39742.955 ms NET  liaison avec A perdue
+[--:--:--]      +1.694 ms NET  liaison avec A etablie
+[--:--:--]      +2.698 ms NET  liaison avec C etablie
+[10:15:01]   +2668.145 ms T7   NOTIFICATION TU702 : 12 passagers en correspondance, debarquement porte G10, a pied vers G24 par G10>H>S1>G22>G24 (11.0 min de marche, 12.0 min de securite), p
+[10:50:44]  +20532.633 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de secu
+[11:00:44]  +25532.802 ms T7   NOTIFICATION TU703 [PRIORITAIRE] : 28 passagers en correspondance, debarquement porte G11, bus B2 vers G20 par G11>G12>H>S1>G20 (8.1 min de marche, 2.0 min de 
+[11:29:09]  +39742.677 ms NET  liaison avec A perdue
+--- codes de sortie A C D : 0 0 0 (0 = aucune deadline manquee)
+
+=== banc : PING / PONG vers C, puis D tue et relance ===
+| 10 | 10 | 100 | 100 | 0 | 0.092 | 0.191 | 0.173 | 0.275 | 0.357 |
+| 100 | 100 | 500 | 500 | 0 | 0.039 | 0.124 | 0.072 | 0.214 | 0.282 |
+| 1000 | 1000 | 3000 | 3000 | 0 | 0.018 | 0.081 | 0.045 | 0.162 | 0.364 |
+| 2000 | 2000 | 6000 | 6000 | 0 | 0.016 | 0.060 | 0.045 | 0.122 | 0.688 |
+| 5000 | 5000 | 15000 | 15000 | 0 | 2225.287 | 4429.995 | 2225.318 | 4430.024 | 4475.006 |
+| 20000 | 3904 | 40000 | 40000 | 0 | 8975.169 | 9955.574 | 8975.199 | 9955.642 | 9990.697 |
+| 100000 | 2371 | 200000 | 200000 | 0 | 15753.512 | 16431.581 | 15753.569 | 16432.267 | 16525.884 |
+--- panne : kill -9 de D
+--- D relance et relie ; tu701 rejoue
+[--:--:--]      +3.421 ms NET  liaison avec D etablie
+[--:--:--]      +3.429 ms NET  liaison avec C etablie
+[--:--:--] +149389.263 ms NET  liaison avec D perdue
+[--:--:--] +150900.622 ms NET  liaison avec D etablie (reconnexion)
+[--:--:--]      +2.570 ms NET  liaison avec A etablie
+[--:--:--]      +3.560 ms NET  liaison avec D etablie
+[--:--:--]    +116.422 ms NET  liaison avec X etablie
+[--:--:--]  +10147.210 ms NET  liaison avec X perdue
+[--:--:--]  +10153.839 ms NET  liaison avec X etablie (reconnexion)
+[--:--:--]  +15274.398 ms NET  liaison avec X perdue
+[--:--:--]  +15276.364 ms NET  liaison avec X etablie (reconnexion)
+[--:--:--]  +18405.675 ms NET  liaison avec X perdue
+[--:--:--]  +18410.916 ms NET  liaison avec X etablie (reconnexion)
+[--:--:--]  +21541.033 ms NET  liaison avec X perdue
+[--:--:--]  +21546.674 ms NET  liaison avec X etablie (reconnexion)
+[--:--:--]  +29135.213 ms NET  liaison avec X perdue
+[--:--:--]  +29140.691 ms NET  liaison avec X etablie (reconnexion)
+[--:--:--]  +49235.815 ms NET  liaison avec X perdue
+[--:--:--]  +49249.923 ms NET  liaison avec X etablie (reconnexion)
+[--:--:--] +149350.053 ms NET  liaison avec X perdue
+[--:--:--] +149389.184 ms NET  liaison avec D perdue
+[--:--:--] +150900.496 ms NET  liaison avec D etablie (reconnexion)
+[10:05:00] +156073.281 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 12.205 ms, bout en bout 12.360 ms
+[10:10:00] +161068.597 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 8.091 ms, bout en bout 8.221 ms
+[10:10:22] +161436.116 ms T8   DECISION TU701 (file) : porte G15, risque 0.844 [IA], PRIORITAIRE, bande IA 46, T8 6.144 ms, bout en bout 375.817 ms
+[10:11:33] +162614.607 ms NET  liaison avec A perdue
+[--:--:--]      +2.231 ms NET  liaison avec A etablie
+[--:--:--]      +3.004 ms NET  liaison avec C etablie
+[10:05:00]   +5176.589 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de secu
+[10:10:00]  +10171.927 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[10:10:22]  +10539.417 ms T7   NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de secu
+[10:11:32]  +11718.162 ms NET  liaison avec A perdue
+[10:11:51]  +12029.020 ms NET  liaison avec C perdue
+[--:--:--]      +1.542 ms NET  liaison avec A etablie
+[--:--:--]      +2.517 ms NET  liaison avec C etablie
+--- codes de sortie A C D : 0 0 0
+
+=== Rapport ===
+m7_rapport : results/m7.md (mêmes décisions)

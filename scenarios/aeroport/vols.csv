@@ -1,0 +1,4 @@
+vol,arrivee_prevue,porte,passagers,correspondances,vol_suivant,depart_suivant,porte_depart
+TU701,10:20,G12,240,35,TU890,11:15,G22
+TU703,10:25,G11,200,28,TU894,11:40,G20
+TU702,10:30,G10,180,12,TU892,12:30,G24

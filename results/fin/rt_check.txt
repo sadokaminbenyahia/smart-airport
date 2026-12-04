@@ -1,0 +1,20 @@
+=== rt_check : environnement temps reel (etape E0) ===
+
+[1] Machine
+  Coeurs en ligne                    20
+  sched_rt_runtime_us                950000 (limite des taches RT par seconde)
+  Utilisateur effectif               uid 0 (root)
+
+[2] Memoire
+  mlockall                           OK (pas de defaut de page pendant les mesures)
+
+[3] Gigue d'une tache periodique de 1 ms sur 2000 periodes
+  SCHED_OTHER (normal)               retard moyen    93.3 us | max    689.2 us | > 100 us : 814 / 2000
+  SCHED_FIFO prio 80, CPU 0          retard moyen    54.6 us | max    849.0 us | > 100 us : 249 / 2000
+
+[4] SCHED_DEADLINE (runtime 2 ms, echeance 10 ms, periode 10 ms)
+  Acceptee                           OUI (20 periodes executees) : EDF reel possible au M5
+
+=== Bilan ===
+  SCHED_FIFO + epinglage   OK
+  SCHED_DEADLINE           OK

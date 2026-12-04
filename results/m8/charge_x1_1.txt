@@ -1,0 +1,86 @@
+=== charge_x1 : A, C, D en 3 processus, IA active, acceleration x60 ===
+
+=== Temps evenement -> decision (77 / 77 dans le budget) ===
+evenement  type          decision                           evt->dec   inj->dec     notif  budget
+evt-0002   FLIGHT_DELAY  TU711 retard -> G10                   7,6ms      7,9ms     7,7ms  400 ok
+evt-0003   QUEUE_LEVEL   TU711 file -> G10                   394,3ms    394,7ms   394,4ms  750 ok
+evt-0004   QUEUE_LEVEL   TU711 file -> G10                   393,3ms    393,5ms   393,3ms  750 ok
+evt-0006   FLIGHT_DELAY  TU713 retard -> G12                   9,6ms      9,9ms     9,7ms  400 ok
+evt-0005   QUEUE_LEVEL   TU711 file -> G10                   394,1ms    394,4ms   394,2ms  750 ok
+evt-0005   QUEUE_LEVEL   TU713 file -> G12                   399,4ms    399,7ms   399,4ms  750 ok
+evt-0007   QUEUE_LEVEL   TU711 file -> G10                   393,5ms    393,9ms   393,6ms  750 ok
+evt-0007   QUEUE_LEVEL   TU713 file -> G12                   399,5ms    399,8ms   399,5ms  750 ok
+evt-0008   QUEUE_LEVEL   TU711 file -> G10                   394,7ms    395,1ms   394,8ms  750 ok
+evt-0008   QUEUE_LEVEL   TU713 file -> G12                   402,8ms    403,2ms   402,9ms  750 ok
+evt-0010   FLIGHT_DELAY  TU715 retard -> G31                   8,4ms      8,7ms     8,4ms  400 ok
+evt-0009   QUEUE_LEVEL   TU711 file -> G10                   393,1ms    393,5ms   393,2ms  750 ok
+evt-0009   QUEUE_LEVEL   TU713 file -> G12                   400,9ms    401,3ms   401,1ms  750 ok
+evt-0009   QUEUE_LEVEL   TU715 file -> G31                   407,7ms    408,1ms   407,7ms  750 ok
+evt-0011   QUEUE_LEVEL   TU711 file -> G10                   393,4ms    393,8ms   393,7ms  750 ok
+evt-0011   QUEUE_LEVEL   TU713 file -> G12                   401,1ms    401,4ms   401,2ms  750 ok
+evt-0011   QUEUE_LEVEL   TU715 file -> G31                   407,0ms    407,4ms   407,1ms  750 ok
+evt-0013   QUEUE_LEVEL   TU713 porte_hs -> G15                 8,1ms      8,2ms     8,2ms  400 ok
+evt-0013   QUEUE_LEVEL   TU711 file -> G10                   393,7ms    393,9ms   393,9ms  750 ok
+evt-0013   QUEUE_LEVEL   TU713 file -> G15                   402,4ms    402,5ms   402,6ms  750 ok
+evt-0013   QUEUE_LEVEL   TU715 file -> G31                   410,6ms    410,7ms   410,7ms  750 ok
+evt-0015   FLIGHT_DELAY  TU717 retard -> G33                   7,2ms      7,6ms     7,3ms  400 ok
+evt-0014   QUEUE_LEVEL   TU711 file -> G10                   395,0ms    395,3ms   395,2ms  750 ok
+evt-0014   QUEUE_LEVEL   TU713 file -> G15                   402,7ms    403,0ms   402,9ms  750 ok
+evt-0014   QUEUE_LEVEL   TU715 file -> G31                   411,9ms    412,2ms   412,0ms  750 ok
+evt-0014   QUEUE_LEVEL   TU717 file -> G33                   416,8ms    417,1ms   416,9ms  750 ok
+evt-0016   QUEUE_LEVEL   TU711 file -> G10                   393,2ms    393,6ms   393,4ms  750 ok
+evt-0016   QUEUE_LEVEL   TU713 file -> G15                   401,3ms    401,6ms   401,5ms  750 ok
+evt-0016   QUEUE_LEVEL   TU715 file -> G31                   412,2ms    412,6ms   412,4ms  750 ok
+evt-0016   QUEUE_LEVEL   TU717 file -> G33                   417,9ms    418,2ms   417,9ms  750 ok
+evt-0017   QUEUE_LEVEL   TU711 file -> G10                   393,1ms    393,4ms   393,2ms  750 ok
+evt-0017   QUEUE_LEVEL   TU713 file -> G15                   399,8ms    400,1ms   399,9ms  750 ok
+evt-0017   QUEUE_LEVEL   TU715 file -> G31                   404,9ms    405,2ms   405,0ms  750 ok
+evt-0017   QUEUE_LEVEL   TU717 file -> G33                   409,2ms    409,5ms   409,3ms  750 ok
+evt-0019   FLIGHT_DELAY  TU719 retard -> G35                   6,8ms      7,1ms     6,8ms  400 ok
+evt-0018   QUEUE_LEVEL   TU711 file -> G10                   394,1ms    394,4ms   394,3ms  750 ok
+evt-0018   QUEUE_LEVEL   TU713 file -> G15                   402,8ms    403,1ms   402,9ms  750 ok
+evt-0018   QUEUE_LEVEL   TU715 file -> G31                   409,5ms    409,7ms   409,6ms  750 ok
+evt-0018   QUEUE_LEVEL   TU717 file -> G33                   415,0ms    415,3ms   415,1ms  750 ok
+evt-0018   QUEUE_LEVEL   TU719 file -> G35                   419,5ms    419,7ms   419,5ms  750 ok
+evt-0020   FLIGHT_DELAY  TU719 retard -> G35                  25,2ms     25,5ms    25,2ms  400 ok
+evt-0022   FLIGHT_DELAY  TU711 retard -> G10                   7,9ms      8,2ms     8,0ms  400 ok
+evt-0021   QUEUE_LEVEL   TU711 file -> G10                   395,6ms    395,9ms   395,7ms  750 ok
+evt-0021   QUEUE_LEVEL   TU713 file -> G15                   400,2ms    400,5ms   400,3ms  750 ok
+evt-0021   QUEUE_LEVEL   TU715 file -> G31                   404,8ms    405,1ms   404,9ms  750 ok
+evt-0021   QUEUE_LEVEL   TU717 file -> G33                   409,5ms    409,8ms   409,6ms  750 ok
+evt-0021   QUEUE_LEVEL   TU719 file -> G35                   413,2ms    413,5ms   413,2ms  750 ok
+evt-0024   QUEUE_LEVEL   TU711 file -> G10                   394,2ms    394,3ms   394,3ms  750 ok
+evt-0024   QUEUE_LEVEL   TU713 file -> G15                   403,4ms    403,5ms   403,6ms  750 ok
+evt-0024   QUEUE_LEVEL   TU715 file -> G31                   411,7ms    411,8ms   411,8ms  750 ok
+evt-0024   QUEUE_LEVEL   TU717 file -> G33                   418,0ms    418,2ms   418,2ms  750 ok
+evt-0024   QUEUE_LEVEL   TU719 file -> G35                   424,3ms    424,4ms   424,3ms  750 ok
+evt-0026   FLIGHT_DELAY  TU721 retard -> G37                   7,6ms      7,9ms     7,7ms  400 ok
+evt-0025   QUEUE_LEVEL   TU711 file -> G10                   394,4ms    394,6ms   394,6ms  750 ok
+evt-0025   QUEUE_LEVEL   TU713 file -> G15                   404,8ms    405,1ms   405,0ms  750 ok
+evt-0025   QUEUE_LEVEL   TU715 file -> G31                   411,3ms    411,6ms   411,5ms  750 ok
+evt-0025   QUEUE_LEVEL   TU717 file -> G33                   418,1ms    418,4ms   418,3ms  750 ok
+evt-0025   QUEUE_LEVEL   TU719 file -> G35                   423,3ms    423,5ms   423,4ms  750 ok
+evt-0025   QUEUE_LEVEL   TU721 file -> G37                   433,4ms    433,6ms   433,5ms  750 ok
+evt-0027   QUEUE_LEVEL   TU711 file -> G10                   394,7ms    395,0ms   394,8ms  750 ok
+evt-0027   QUEUE_LEVEL   TU713 file -> G15                   405,1ms    405,4ms   405,2ms  750 ok
+evt-0027   QUEUE_LEVEL   TU715 file -> G31                   413,2ms    413,5ms   413,3ms  750 ok
+evt-0027   QUEUE_LEVEL   TU717 file -> G33                   420,2ms    420,6ms   420,4ms  750 ok
+evt-0027   QUEUE_LEVEL   TU719 file -> G35                   426,5ms    426,8ms   426,6ms  750 ok
+evt-0027   QUEUE_LEVEL   TU721 file -> G37                   433,1ms    433,5ms   433,2ms  750 ok
+evt-0028   QUEUE_LEVEL   TU711 file -> G10                   394,1ms    394,4ms   394,2ms  750 ok
+evt-0028   QUEUE_LEVEL   TU713 file -> G15                   403,1ms    403,4ms   403,3ms  750 ok
+evt-0028   QUEUE_LEVEL   TU715 file -> G31                   410,8ms    411,0ms   410,9ms  750 ok
+evt-0028   QUEUE_LEVEL   TU717 file -> G33                   416,5ms    416,7ms   416,5ms  750 ok
+evt-0028   QUEUE_LEVEL   TU719 file -> G35                   421,3ms    421,5ms   421,3ms  750 ok
+evt-0028   QUEUE_LEVEL   TU721 file -> G37                   425,7ms    425,9ms   425,7ms  750 ok
+evt-0029   QUEUE_LEVEL   TU711 file -> G10                   393,8ms    394,1ms   394,1ms  750 ok
+evt-0029   QUEUE_LEVEL   TU713 file -> G15                   403,7ms    404,0ms   403,8ms  750 ok
+evt-0029   QUEUE_LEVEL   TU715 file -> G31                   412,1ms    412,5ms   412,3ms  750 ok
+evt-0029   QUEUE_LEVEL   TU717 file -> G33                   420,4ms    420,7ms   420,5ms  750 ok
+evt-0029   QUEUE_LEVEL   TU719 file -> G35                   426,7ms    427,0ms   426,8ms  750 ok
+evt-0029   QUEUE_LEVEL   TU721 file -> G37                   432,1ms    432,4ms   432,1ms  750 ok
+
+chronologie : results/m8/charge_x1_1/chronologie.png
+chronologie : results/m8/charge_x1_1/chronologie.md
+--- codes de sortie : a=0 c=0 d=0 (0 = aucune deadline manquee, 2 = depassement)
+--- journaux et mesures : results/m8/charge_x1_1

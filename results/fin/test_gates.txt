@@ -1,0 +1,15 @@
+[1] Course de l'enonce : TU701 et TU702 demandent une porte en meme temps (1000 fois)
+  sans verrou, sans pause      :    1 doubles attributions
+  sans verrou, pause 200 us    : 1000 doubles attributions
+  moniteur                     :    0 doubles attributions
+  exemple sans verrou : TU701 -> G15, TU702 -> G15 ; etat reel : G12:HS G15:TU701 G18:libre
+[2] Semaphore des portes libres : attente bornee
+  TU702 prioritaire, delai 300 ms, G15 liberee a 50 ms : G15 apres 50.4 ms
+  TU703 non prioritaire, aucune porte : refus apres 0.001 ms
+  TU703 prioritaire, delai 100 ms, aucune porte : refus apres 100.2 ms
+[3] Stress : 4 threads x 3000 reservations, pannes aleatoires en parallele
+  10348 reservations, 1652 refus (delai 5 ms), 2435 portes perdues par panne, 0 doubles ; invariant au repos : ok
+[4] Bus : 8 groupes simultanes, 100 transferts chacun
+  sans semaphore : jusqu'a 8 groupes a la fois ; sem_init(&bus, 0, 5) : jusqu'a 5
+
+TOUS LES TESTS PASSENT (0 echec(s))

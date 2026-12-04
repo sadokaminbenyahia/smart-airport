@@ -1,0 +1,12 @@
+=== tu701 : A, C, D en 3 processus, IA active, acceleration x60 ===
+
+=== Temps evenement -> decision (3 / 3 dans le budget) ===
+evenement  type          decision                           evt->dec   inj->dec     notif  budget
+evt-0001   FLIGHT_DELAY  TU701 retard -> G12                   7,3ms      7,5ms     7,3ms  400 ok
+evt-0003   QUEUE_LEVEL   TU701 porte_hs -> G15                 6,4ms      6,5ms     6,5ms  400 ok
+evt-0003   QUEUE_LEVEL   TU701 file -> G15                   432,2ms    432,3ms   432,2ms  750 ok
+
+chronologie : results/m8/tu701_4/chronologie.png
+chronologie : results/m8/tu701_4/chronologie.md
+--- codes de sortie : a=0 c=0 d=0 (0 = aucune deadline manquee, 2 = depassement)
+--- journaux et mesures : results/m8/tu701_4

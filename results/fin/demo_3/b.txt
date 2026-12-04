@@ -1,0 +1,9 @@
+B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001
+B : connexion de 127.0.0.1:57250
+B : 127.0.0.1:57250 deconnecte
+B : connexion de 127.0.0.1:57266
+B : C-0001 TU701 risque 0.849 (prioritaire) inference 6.746 ms, attente 0.490 ms
+B : C-0005 TU701 risque 0.835 (prioritaire) inference 6.325 ms, attente 0.459 ms
+B : C-0008 TU701 risque 0.958 (prioritaire) inference 6.218 ms, attente 0.291 ms
+B : 127.0.0.1:57266 deconnecte
+B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 6.325 ms, 99e centile 6.737 ms, max 6.746 ms

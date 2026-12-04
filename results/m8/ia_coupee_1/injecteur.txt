@@ -1,0 +1,5 @@
+injecteur : scenario ia_coupee, 3 evenement(s), debut 10:00:00, acceleration x60
+[10:05:00] envoye evt-0001 FLIGHT_DELAY -> A  (retard d'envoi 3.621 ms, t_mono_ns 377304747165)
+[10:10:00] envoye evt-0002 GATE_DOWN    -> A  (retard d'envoi 5.240 ms, t_mono_ns 382306366735)
+[10:10:00] envoye evt-0003 QUEUE_LEVEL  -> D  (retard d'envoi 5.482 ms, t_mono_ns 382306608474)
+injecteur : termine, retard d'envoi max 5.482 ms

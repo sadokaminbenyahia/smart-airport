@@ -1,0 +1,51 @@
+=== 1. Banc d'essai des portes et des bus ===
+[1] Course de l'enonce : TU701 et TU702 demandent une porte en meme temps (1000 fois)
+  sans verrou, sans pause      :    2 doubles attributions
+  sans verrou, pause 200 us    : 1000 doubles attributions
+  moniteur                     :    0 doubles attributions
+  exemple sans verrou : TU701 -> G15, TU702 -> G15 ; etat reel : G12:HS G15:TU701 G18:libre
+[2] Semaphore des portes libres : attente bornee
+  TU702 prioritaire, delai 300 ms, G15 liberee a 50 ms : G15 apres 50.2 ms
+  TU703 non prioritaire, aucune porte : refus apres 0.000 ms
+  TU703 prioritaire, delai 100 ms, aucune porte : refus apres 100.2 ms
+[3] Stress : 4 threads x 3000 reservations, pannes aleatoires en parallele
+  10316 reservations, 1684 refus (delai 5 ms), 2385 portes perdues par panne, 0 doubles ; invariant au repos : ok
+[4] Bus : 8 groupes simultanes, 100 transferts chacun
+  sans semaphore : jusqu'a 8 groupes a la fois ; sem_init(&bus, 0, 5) : jusqu'a 5
+
+TOUS LES TESTS PASSENT (0 echec(s))
+
+=== moniteur ===
+[10:05:00]   +5059.491 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 9.542 ms, bout en bout 9.570 ms
+[10:08:00]   +8059.035 ms T8   DECISION TU702 (retard) : porte G10, risque 0.025 [IA], normal, bande IA 30, T8 10.968 ms, bout en bout 11.017 ms
+[10:10:00]  +10046.590 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10046.591 ms T5   TU701 perd sa porte G12 : reaffectation demandee a C
+[10:10:00]  +10046.689 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:00]  +10053.832 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 7.214 ms, bout en bout 7.284 ms
+[10:10:01]  +10066.904 ms T5   ALERTE G10 hors service : retiree des portes attribuables
+[10:10:01]  +10066.906 ms T5   TU702 perd sa porte G10 : reaffectation demandee a C
+[10:10:01]  +10066.940 ms T4   [thread 2] porte G18 reservee pour TU702 (la plus proche de G24)
+[10:10:01]  +10074.354 ms T8   DECISION TU702 (porte_hs) : porte G18, risque 0.025 [IA], normal, bande IA 30, T8 7.421 ms, bout en bout 27.793 ms
+[10:20:00]  +20050.333 ms T0   porte G12 liberee
+Etat final des portes : G10:HS G11:TU703 G12:libre G15:TU701 G18:TU702.
+Controle du moniteur des portes : coherent.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+
+=== sans_verrou ===
+airport : ATTENTION portes SANS moniteur (pause 200 us) : demonstration M4
+[10:05:00]   +5062.246 ms T8   DECISION TU701 (retard) : porte G12, risque 0.538 [IA], PRIORITAIRE, bande IA 40, T8 7.584 ms, bout en bout 7.640 ms
+[10:08:00]   +8062.063 ms T8   DECISION TU702 (retard) : porte G10, risque 0.025 [IA], normal, bande IA 30, T8 4.886 ms, bout en bout 4.936 ms
+[10:10:00]  +10055.183 ms T5   ALERTE G12 hors service : retiree des portes attribuables
+[10:10:00]  +10055.185 ms T5   TU701 perd sa porte G12 : reaffectation demandee a C
+[10:10:00]  +10055.561 ms T4   [thread 1] porte G15 reservee pour TU701 (la plus proche de G22)
+[10:10:00]  +10063.454 ms T8   DECISION TU701 (porte_hs) : porte G15, risque 0.514 [IA], PRIORITAIRE, bande IA 40, T8 8.239 ms, bout en bout 8.323 ms
+[10:10:01]  +10075.307 ms T5   ALERTE G10 hors service : retiree des portes attribuables
+[10:10:01]  +10075.309 ms T5   TU702 perd sa porte G10 : reaffectation demandee a C
+[10:10:01]  +10075.600 ms T4   [thread 2] porte G18 reservee pour TU702 (la plus proche de G24)
+[10:10:01]  +10082.724 ms T8   DECISION TU702 (porte_hs) : porte G18, risque 0.025 [IA], normal, bande IA 30, T8 7.387 ms, bout en bout 27.569 ms
+[10:20:00]  +20062.634 ms T0   porte G12 liberee
+Etat final des portes : G10:HS G11:TU703 G12:libre G15:TU701 G18:TU702.
+Controle du moniteur des portes : INCOHERENT, semaphore 2, portes libres 1, dette 0.
+--- code de sortie airport : 0 (0 = aucune deadline manquee, 2 = depassement)
+
+Rapport : results/m4.md ; journaux : results/m4_moniteur.log, results/m4_sans_verrou.log
