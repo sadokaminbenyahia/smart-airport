@@ -46,6 +46,7 @@ RE_RECU = re.compile(r"recu (?P<id>evt-\d+) (?P<type>\S+) \(transit (?P<transit>
 RE_DECISION = re.compile(r"DECISION (?P<vol>\S+) \((?P<cause>[^)]+)\) : porte (?P<porte>\S+), "
                          r"risque (?P<risque>\S+) \[(?P<source>[^\]]+)\], (?P<prio>\S+), bande IA "
                          r"(?P<bande>\d+), T8 (?P<r>[\d.]+) ms, bout en bout (?P<e2e>[\d.]+) ms")
+CAUSE_TYPE = {"retard": "FLIGHT_DELAY", "porte_hs": "GATE_DOWN", "file": "QUEUE_LEVEL"}
 RE_NOTIF = re.compile(r"(?P<vol>\S+) : notification (?P<ms>[\d.]+) ms apres l'evenement d'origine")
 
 
@@ -130,7 +131,11 @@ def chaines(lignes: list[Ligne]) -> list[dict]:
             continue
         e2e = float(m["e2e"])
         t_evt = l.t - e2e * 1e6
-        a = min(arrivees, key=lambda x: abs(x[0] - t_evt), default=None)
+        # Deux evenements recus au meme instant (panne et file a 10:10) : la cause de la
+        # decision dit lequel l'a declenchee.
+        attendu = CAUSE_TYPE.get(m["cause"])
+        candidats = [x for x in arrivees if x[2] == attendu] or arrivees
+        a = min(candidats, key=lambda x: abs(x[0] - t_evt), default=None)
         if a and abs(a[0] - t_evt) > 2e6:
             a = None
         envoi = a[4] if a else None

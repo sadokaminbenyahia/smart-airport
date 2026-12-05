@@ -531,12 +531,24 @@ Mesure : IA coupée → décision à **201 ms**, **mêmes portes** qu'avec l'IA.
 | `scenarios/*.json` | `tu701`, `demo_prof`, `ia_coupee`, `trois_vols`, `charge_x1/x2`… |
 | `node_a_edge/tasks.c` (`entree_choisir`) | Tri à l'entrée de T0 |
 | `scripts/run_all.sh`, `sudo make demo` | Lance tout (B, airport, injecteur) et produit la chronologie |
+| `ui/`, `sudo make ui` | Interface web de la démonstration (voir ci-dessous) |
 | `tools/chronologie.py` | Chronologie de bout en bout |
 | `tools/questions_jury.py` | Réponses chiffrées aux questions du jury (`questions.md`) |
 | `scripts/run_m8.sh`, `tools/m8_rapport.py`, `sudo make m8` | Milestone M8 |
 | `rapport/08-integration.md` | Chapitre 8 du rapport |
 
 ---
+
+### L'interface de démonstration
+
+`sudo make ui`, puis http://localhost:8080. Elle lance la démo, affiche les journaux en direct,
+puis rejoue l'exécution étape par étape avec la notion du cours de chaque étape.
+
+| Fichier | Rôle |
+|---|---|
+| `ui/serveur.py` | Serveur local (bibliothèque standard) : lance `run_all.sh`, diffuse les journaux en direct, relit une exécution en JSON, export autonome |
+| `ui/app.js` | Rejeu : transforme chaque ligne de journal en étape (explication, notion, messages, effet sur les portes et les groupes) |
+| `ui/index.html`, `ui/style.css` | Page : plan de l'aéroport, messages, vols, décisions, tâches |
 
 ## 11. Validation et livrables
 

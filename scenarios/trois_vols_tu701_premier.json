@@ -3,6 +3,7 @@
   "description": "M6, controle : meme situation que trois_vols, mais TU701 est annonce en premier (TU701, TU703, TU702). L'ordre d'arrivee est alors deja l'ordre du risque.",
   "debut": "10:10:00",
   "acceleration": 120,
+  "grace_ms": 37000,
   "bus_occupes": "10:50,11:00,12:30,12:30,12:30",
   "evenements": [
     {

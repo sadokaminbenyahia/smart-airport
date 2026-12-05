@@ -11,7 +11,7 @@ NOEUDS  := node_a_edge/main.c node_a_edge/routage.c node_a_edge/vols.c node_a_ed
            node_a_edge/tasks.c node_c_decision/decision.c node_d_passagers/passagers.c
 HEADERS := $(wildcard common/*.h node_a_edge/*.h node_c_decision/*.h node_d_passagers/*.h)
 
-.PHONY: all test check m1 ia m2 m3 m4 m5 m6 m7 m8 demo charge fin fin-complet rapport archive clean
+.PHONY: all test check m1 ia m2 m3 m4 m5 m6 m7 m8 demo ui charge fin fin-complet rapport archive clean
 
 all: $(BUILD)/airport $(BUILD)/rt_check $(BUILD)/test_protocole $(BUILD)/test_gates $(BUILD)/sched \
      $(BUILD)/test_bande $(BUILD)/banc_reseau
@@ -94,6 +94,10 @@ m7: $(BUILD)/airport $(BUILD)/banc_reseau
 SC ?= demo_prof
 demo: $(BUILD)/airport
 	./scripts/run_all.sh $(SC)
+
+# Interface de demonstration : http://localhost:8080 (root pour SCHED_FIFO)
+ui: $(BUILD)/airport
+	python3 ui/serveur.py
 
 charge:
 	$(PY) sim/generer_charge.py

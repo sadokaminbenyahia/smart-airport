@@ -27,6 +27,21 @@ La démonstration affiche la chronologie fusionnée des quatre processus, le tem
 événement à sa décision, et écrit `results/run/demo_prof/questions.md` : les réponses aux
 questions du jury, chiffrées sur cette exécution.
 
+### Interface de démonstration
+
+```bash
+sudo make ui               # puis ouvrir http://localhost:8080 dans le navigateur (Windows ou Linux)
+```
+
+La page lance la démo (scénario au choix, IA coupée, un ou trois processus), montre les
+journaux en direct, puis rejoue l'exécution étape par étape : plan de l'aéroport (portes,
+sécurité, chemin des groupes), messages entre les nœuds, vols et risques, décisions face à
+leur budget, tâches face à leur deadline, et à chaque étape la notion du cours qui l'explique.
+Elle rejoue aussi une exécution passée (`results/run/`, `results/fin/demo_*`, `results/m8/`).
+
+Sans serveur (soutenance hors ligne) : `python3 ui/serveur.py --exporter results/fin/demo_1
+--sortie ui/demo.html` écrit une page autonome de cette exécution.
+
 **Rapport** : [rapport/rapport.pdf](rapport/rapport.pdf), ou les chapitres un par un dans
 `rapport/` (00-introduction à 09-validation).
 
@@ -42,6 +57,7 @@ questions du jury, chiffrées sur cette exécution.
 | `cloud/` | génération des données, entraînement | Python |
 | `sim/` | injecteur de scénarios | Python |
 | `tools/` | simulateur RM/DM/EDF, chronologie, rapports, questions du jury | Python |
+| `ui/` | interface web de la démonstration (`sudo make ui`) | Python, HTML/JS |
 | `tests/` | tests et programmes de vérification | C |
 | `scenarios/` | scénarios JSON (TU701, démonstration, charge) | JSON |
 | `results/` | mesures et figures | — |

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Smart Airport · démonstration</title>
+<style>:root {
+  --encre: #1f2328; --douce: #59636e; --trait: #d8dee4; --fond: #f6f8fa; --page: #eef1f4;
+  --bleu: #257de0; --orange: #f47230; --aqua: #00a383; --jaune: #d99500; --gris: #8c959f;
+  --rouge: #d1242f; --vert: #1a7f37;
+  --A: var(--bleu); --B: var(--jaune); --C: var(--orange); --D: var(--aqua); --SIM: var(--gris);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--encre);
+       background: var(--page); font-size: 14px; line-height: 1.45; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--douce); }
+h3 { font-size: 20px; margin: 6px 0 8px; line-height: 1.25; }
+b { font-weight: 600; }
+.petit { font-size: 12px; color: var(--douce); }
+
+/* ---------- barre du haut ---------- */
+.barre { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+         padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--trait); }
+.titre { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--bleu); color: #fff;
+        display: grid; place-items: center; font-size: 22px; }
+.sous-titre { color: var(--douce); font-size: 13px; }
+.commandes { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.champ { display: flex; flex-direction: column; font-size: 11px; color: var(--douce); gap: 2px; }
+.champ.compact { flex-direction: row; align-items: center; gap: 6px; font-size: 12px; margin-left: auto; }
+.case { display: flex; align-items: center; gap: 5px; font-size: 13px; padding-bottom: 7px; cursor: pointer; }
+select { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--trait); border-radius: 6px;
+         background: #fff; color: var(--encre); max-width: 260px; }
+.bouton { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--trait);
+          background: #fff; color: var(--encre); cursor: pointer; white-space: nowrap; }
+.bouton:hover:not(:disabled) { background: var(--fond); }
+.bouton.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; font-weight: 600; }
+.bouton.principal:hover:not(:disabled) { background: #1a68c4; }
+.bouton:disabled { opacity: .45; cursor: not-allowed; }
+.bouton:focus-visible, select:focus-visible, .onglet:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+
+.bandeau { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 20px;
+           background: #fff; border-bottom: 1px solid var(--trait); font-size: 13px; }
+.pastille { padding: 2px 10px; border-radius: 999px; background: var(--fond); border: 1px solid var(--trait);
+            font-size: 12px; white-space: nowrap; }
+.pastille.ok { background: #dafbe1; border-color: #aceebb; color: var(--vert); }
+.pastille.alerte { background: #fff1e5; border-color: #ffd8b5; color: #9a4b00; }
+.description { color: var(--douce); flex: 1; min-width: 200px; }
+.verdict { font-weight: 600; }
+.verdict .ok { color: var(--vert); }
+.verdict .ko { color: var(--rouge); }
+
+/* ---------- grille ---------- */
+.grille { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); gap: 14px; padding: 14px 20px 0; }
+.colonne { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.deux { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+.carte { background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.entete-carte { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.horloge b { font-size: 22px; font-variant-numeric: tabular-nums; }
+svg { width: 100%; height: auto; display: block; }
+@media (max-width: 1100px) { .grille, .deux { grid-template-columns: 1fr; } }
+
+/* ---------- carte de l'aeroport ---------- */
+.arete { stroke: #c4ccd5; stroke-width: 2; }
+.arete-texte { font-size: 11px; fill: var(--gris); }
+.porte rect { stroke-width: 2; rx: 8; transition: fill .35s, stroke .35s; }
+.porte.libre rect { fill: #e6f7f2; stroke: var(--aqua); }
+.porte.reservee rect { fill: #e3efff; stroke: var(--bleu); }
+.porte.hs rect { fill: #ffebe9; stroke: var(--rouge); stroke-dasharray: 5 3; }
+.porte.depart rect { fill: #f3f4f6; stroke: var(--gris); stroke-dasharray: 4 3; }
+.porte .nom { font-size: 15px; font-weight: 700; fill: var(--encre); text-anchor: middle; }
+.porte .info { font-size: 11.5px; fill: var(--douce); text-anchor: middle; }
+.porte.hs .info { fill: var(--rouge); font-weight: 600; }
+.porte.reservee .info { fill: #134e9c; font-weight: 600; }
+.porte.change rect { animation: pulse 1.2s ease-out 2; }
+@keyframes pulse { 0% { stroke-width: 2; } 40% { stroke-width: 7; } 100% { stroke-width: 2; } }
+.carrefour circle { fill: #fff; stroke: var(--gris); stroke-width: 2; }
+.carrefour text { font-size: 12px; font-weight: 700; text-anchor: middle; fill: var(--douce); }
+.securite rect.fond { fill: #fff8e6; stroke: var(--jaune); stroke-width: 2; rx: 8; }
+.securite text { text-anchor: middle; }
+.securite .nom { font-size: 13px; font-weight: 700; }
+.securite .info { font-size: 11.5px; fill: var(--douce); }
+.securite rect.jauge-fond { fill: #f1e2b8; rx: 3; }
+.securite rect.jauge { fill: var(--jaune); rx: 3; transition: width .5s; }
+.chemin { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round;
+          stroke-dasharray: 12 8; animation: defile 1s linear infinite; opacity: .9; }
+.chemin.tenu { stroke: var(--orange); }
+@keyframes defile { to { stroke-dashoffset: -20; } }
+.etiquette-chemin rect { fill: var(--orange); rx: 5; }
+.etiquette-chemin text { fill: #fff; font-size: 12px; font-weight: 600; }
+.legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--douce); margin-top: 6px; }
+.pt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; border: 2px solid; }
+.pt.libre { background: #e6f7f2; border-color: var(--aqua); }
+.pt.reservee { background: #e3efff; border-color: var(--bleu); }
+.pt.hs { background: #ffebe9; border-color: var(--rouge); }
+.pt.depart { background: #f3f4f6; border-color: var(--gris); border-style: dashed; }
+.trait-chemin { display: inline-block; width: 22px; height: 0; border-top: 4px dashed var(--orange); vertical-align: 3px; }
+
+/* ---------- flux des messages ---------- */
+.noeud rect { rx: 10; stroke-width: 2; fill: #fff; }
+.noeud .lettre { font-size: 20px; font-weight: 800; text-anchor: middle; }
+.noeud .role { font-size: 11px; fill: var(--douce); text-anchor: middle; }
+.noeud.actif rect { stroke-width: 4; }
+.fleche { stroke: #d0d7de; stroke-width: 2; fill: none; }
+.fleche.active { stroke-width: 3.5; }
+.fleche.repli { stroke: var(--rouge) !important; stroke-dasharray: 6 4; }
+.msg-texte { font-size: 11.5px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+
+/* ---------- vols ---------- */
+.vol { border: 1px solid var(--trait); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; transition: border-color .3s, box-shadow .3s; }
+.vol.touche { border-color: var(--orange); box-shadow: 0 0 0 2px #ffe3d1; }
+.vol .ligne1 { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.vol .code { font-size: 16px; font-weight: 700; }
+.vol .grille-vol { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; font-size: 12.5px; margin-top: 4px; }
+.vol .grille-vol span:nth-child(odd) { color: var(--douce); }
+.risque { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+.risque .rail { position: relative; flex: 1; height: 8px; background: var(--fond); border-radius: 4px; border: 1px solid var(--trait); }
+.risque .valeur { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--orange); transition: width .5s; }
+.risque .seuil { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--encre); }
+.etat-ok { color: var(--vert); font-weight: 600; }
+.etat-ko { color: var(--rouge); font-weight: 600; }
+.retard { color: var(--rouge); font-weight: 600; }
+
+/* ---------- etape ---------- */
+.etape { border-top: 4px solid var(--bleu); }
+.etape .qui { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.etiq { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 4px; color: #fff; }
+.etiq.A { background: var(--A); } .etiq.B { background: var(--B); } .etiq.C { background: var(--C); }
+.etiq.D { background: var(--D); } .etiq.SIM { background: var(--SIM); } .etiq.tache { background: var(--encre); }
+.etape .texte { font-size: 15px; min-height: 96px; }
+.etape .texte p { margin: 0 0 6px; }
+.etape .texte .chiffre { font-weight: 700; font-variant-numeric: tabular-nums; }
+.notion { margin-top: 8px; padding: 8px 10px; background: #f0f6ff; border-left: 4px solid var(--bleu);
+          border-radius: 4px; font-size: 13px; }
+.notion:empty { display: none; }
+.notion b { color: #134e9c; }
+.temps { font-variant-numeric: tabular-nums; color: var(--douce); font-size: 13px; }
+.lecteur { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.progression { height: 4px; background: var(--fond); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.progression div { height: 100%; width: 0; background: var(--bleu); transition: width .3s; }
+
+/* ---------- tableaux ---------- */
+.table-defile { overflow: auto; max-height: 300px; }
+.table-defile.haute { max-height: 340px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { border-bottom: 1px solid var(--trait); padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: var(--fond); font-weight: 600; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.futur td { color: #b1bac4; }
+tr.courant td { background: #fff6d6; }
+tr.cliquable { cursor: pointer; }
+tr.cliquable:hover td { background: var(--fond); }
+.barre-budget { position: relative; height: 10px; min-width: 90px; background: var(--fond); border-radius: 3px; border: 1px solid var(--trait); }
+.barre-budget i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--vert); border-radius: 3px; }
+.barre-budget i.haut { background: var(--jaune); }
+.barre-budget i.ko { background: var(--rouge); }
+.badge-noeud { display: inline-block; min-width: 30px; text-align: center; font-weight: 700; font-size: 11px;
+               color: #fff; border-radius: 3px; padding: 0 4px; }
+.badge-noeud.A { background: var(--A); } .badge-noeud.B { background: var(--B); } .badge-noeud.C { background: var(--C); }
+.badge-noeud.D { background: var(--D); } .badge-noeud.SIM { background: var(--SIM); }
+.source-ia { color: var(--vert); font-weight: 600; }
+.source-repli { color: var(--rouge); font-weight: 600; }
+
+/* ---------- onglets ---------- */
+.onglets-carte { margin: 14px 20px; }
+.onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--trait); margin-bottom: 8px; }
+.onglet { font: inherit; font-size: 13px; padding: 7px 12px; border: none; background: none; cursor: pointer;
+          color: var(--douce); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.onglet.actif { color: var(--encre); font-weight: 600; border-bottom-color: var(--bleu); }
+.panneau { display: none; }
+.panneau.actif { display: block; }
+.console { margin: 0; max-height: 340px; overflow: auto; background: #0d1117; color: #d1d9e0; padding: 10px 12px;
+           border-radius: 8px; font-size: 12px; font-family: Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; }
+.note-tableau { font-size: 12px; color: var(--douce); margin: 6px 2px 0; }
+
+/* ---------- execution en direct ---------- */
+.voile { position: fixed; inset: 0; background: rgba(31, 35, 40, .45); display: grid; place-items: center; z-index: 10; }
+.voile[hidden] { display: none; }
+.direct { width: min(900px, 92vw); max-height: 80vh; display: flex; flex-direction: column; background: #fff;
+          border-radius: 12px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.direct-lignes { overflow: auto; flex: 1; min-height: 260px; background: #0d1117; border-radius: 8px; padding: 8px 10px;
+                 font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; color: #d1d9e0; }
+.direct-lignes div { white-space: pre-wrap; padding: 1px 0; animation: entree .3s ease-out; }
+.direct-lignes .src { display: inline-block; min-width: 54px; font-weight: 700; }
+.direct-lignes .src.a { color: #6cb6ff; } .direct-lignes .src.b { color: #f2cc60; } .direct-lignes .src.c { color: #ff9a5a; }
+.direct-lignes .src.d { color: #4cd6b1; } .direct-lignes .src.injecteur { color: #adbac7; } .direct-lignes .src.all { color: #6cb6ff; }
+.direct-lignes .src.console { color: #adbac7; }
+@keyframes entree { from { opacity: 0; transform: translateY(4px); } }
+.point-direct { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--rouge);
+                margin-right: 6px; animation: clignote 1s infinite; vertical-align: 1px; }
+@keyframes clignote { 50% { opacity: .2; } }
+
+.pied { text-align: center; font-size: 12px; color: var(--douce); padding: 4px 20px 18px; }
+@media (prefers-reduced-motion: reduce) { .chemin, .point-direct { animation: none; } .porte.change rect { animation: none; } }
+.chemin.estompe { opacity: .28; animation: none; }
+.etiquette-chemin.estompe { opacity: .45; }
+</style>
+</head>
+<body>
+<header class="barre">
+  <div class="titre">
+    <div class="logo">✈</div>
+    <div>
+      <h1>AI Smart Airport</h1>
+      <div class="sous-titre">Démonstration temps réel · scénario <b id="nom-scenario">—</b></div>
+    </div>
+  </div>
+  <div class="commandes" id="commandes">
+    <label class="champ">Scénario
+      <select id="choix-scenario"></select>
+    </label>
+    <label class="case"><input type="checkbox" id="opt-ia-coupee"> IA coupée</label>
+    <label class="case"><input type="checkbox" id="opt-un"> Un seul processus</label>
+    <button class="bouton principal" id="btn-lancer">▶ Lancer la démo</button>
+    <label class="champ">ou rejouer
+      <select id="choix-execution"><option value="">une exécution passée…</option></select>
+    </label>
+  </div>
+</header>
+
+<div class="bandeau" id="bandeau">
+  <span class="pastille" id="badge-rt">—</span>
+  <span class="pastille" id="badge-proc">—</span>
+  <span class="pastille" id="badge-ia">—</span>
+  <span class="description" id="description-scenario"></span>
+  <span class="verdict" id="verdict"></span>
+</div>
+
+<main class="grille">
+  <section class="colonne gauche">
+    <div class="carte">
+      <div class="entete-carte">
+        <h2>L'aéroport</h2>
+        <div class="horloge"><span class="petit">heure de l'aéroport</span> <b id="heure">--:--:--</b></div>
+      </div>
+      <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
+      <div class="legende">
+        <span><i class="pt libre"></i> porte libre</span>
+        <span><i class="pt reservee"></i> porte réservée</span>
+        <span><i class="pt hs"></i> hors service</span>
+        <span><i class="pt depart"></i> porte de départ (correspondance)</span>
+        <span><i class="trait-chemin"></i> chemin du groupe</span>
+      </div>
+    </div>
+    <div class="deux">
+      <div class="carte">
+        <h2>Messages entre les nœuds</h2>
+        <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
+      </div>
+      <div class="carte">
+        <h2>Vols et correspondances</h2>
+        <div id="vols"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="colonne droite">
+    <div class="carte etape">
+      <div class="entete-carte">
+        <h2>Étape <span id="num-etape">0</span> / <span id="nb-etapes">0</span></h2>
+        <div class="temps" id="temps-etape"></div>
+      </div>
+      <div class="qui" id="qui-etape"></div>
+      <h3 id="titre-etape">Choisissez un scénario et lancez la démo</h3>
+      <div class="texte" id="texte-etape">
+        La démo lance les quatre nœuds (A, C, D en C/POSIX temps réel, B l'IA en Python), puis le
+        simulateur rejoue le scénario. Ensuite, l'interface rejoue l'exécution étape par étape :
+        chaque décision, avec le temps mesuré et la notion du cours qui l'explique.
+      </div>
+      <div class="notion" id="notion-etape"></div>
+      <div class="lecteur">
+        <button class="bouton" id="btn-debut" title="Début">⏮</button>
+        <button class="bouton" id="btn-prec" title="Étape précédente (←)">◀</button>
+        <button class="bouton principal" id="btn-lecture" title="Lecture / pause (espace)">▶ Lecture</button>
+        <button class="bouton" id="btn-suiv" title="Étape suivante (→)">▶</button>
+        <button class="bouton" id="btn-fin" title="Fin">⏭</button>
+        <label class="champ compact">Vitesse
+          <select id="vitesse">
+            <option value="4500">lente</option>
+            <option value="2800" selected>normale</option>
+            <option value="1300">rapide</option>
+          </select>
+        </label>
+      </div>
+      <div class="progression"><div id="barre-progression"></div></div>
+    </div>
+    <div class="carte">
+      <h2>Décisions : événement → décision</h2>
+      <div id="decisions" class="table-defile"></div>
+    </div>
+  </section>
+</main>
+
+<section class="carte onglets-carte">
+  <div class="onglets" role="tablist">
+    <button class="onglet actif" data-onglet="chronologie">Chronologie</button>
+    <button class="onglet" data-onglet="taches">Tâches et deadlines</button>
+    <button class="onglet" data-onglet="groupes">Groupes</button>
+    <button class="onglet" data-onglet="console">Console</button>
+  </div>
+  <div class="panneau actif" id="onglet-chronologie"><div id="chronologie" class="table-defile haute"></div></div>
+  <div class="panneau" id="onglet-taches"><div id="taches" class="table-defile haute"></div></div>
+  <div class="panneau" id="onglet-groupes"><div id="groupes" class="table-defile haute"></div></div>
+  <div class="panneau" id="onglet-console"><pre id="console" class="console"></pre></div>
+</section>
+
+<div class="voile" id="voile" hidden>
+  <div class="direct">
+    <div class="entete-carte">
+      <h2><span class="point-direct"></span> Exécution en cours</h2>
+      <span class="petit" id="direct-etat">démarrage des nœuds…</span>
+    </div>
+    <p class="petit">Les journaux arrivent en direct (la tâche T9 de chaque nœud les vide toutes les
+      secondes). À la fin, l'exécution est rejouée étape par étape.</p>
+    <div id="direct-lignes" class="direct-lignes"></div>
+  </div>
+</div>
+
+<footer class="pied">INSAT · Systèmes Temps Réel · RT4/2 · Sadok Amin Ben Yahia, Mohamed Yassine Turki,
+  Mariem Kammoun, Omar Babbou</footer>
+
+<script>window.DONNEES_EXPORT = {"dossier": "results/fin/demo_1", "scenario": {"nom": "demo_prof", "description": "Scenario de demonstration : TU701 annonce 25 min de retard, la porte G12 tombe en panne, puis la file de securite monte a 150 personnes.", "debut": "10:00:00", "acceleration": 60, "bus_occupes": "", "donnees": "scenarios/aeroport", "evenements": [{"t": "10:05:00", "type": "FLIGHT_DELAY", "payload": {"vol": "TU701", "retard_min": 25, "passagers": 240, "correspondances": 35}}, {"t": "10:08:00", "type": "GATE_DOWN", "payload": {"porte": "G12", "cause": "passerelle en panne"}}, {"t": "10:10:00", "type": "QUEUE_LEVEL", "payload": {"zone": "S1", "personnes": 150}}]}, "aeroport": {"dossier": "scenarios/aeroport", "vols": [{"vol": "TU701", "arrivee_prevue": "10:20", "porte": "G12", "passagers": "240", "correspondances": "35", "vol_suivant": "TU890", "depart_suivant": "11:15", "porte_depart": "G22"}, {"vol": "TU703", "arrivee_prevue": "10:25", "porte": "G11", "passagers": "200", "correspondances": "28", "vol_suivant": "TU894", "depart_suivant": "11:40", "porte_depart": "G20"}, {"vol": "TU702", "arrivee_prevue": "10:30", "porte": "G10", "passagers": "180", "correspondances": "12", "vol_suivant": "TU892", "depart_suivant": "12:30", "porte_depart": "G24"}], "portes": [{"porte": "G10", "etat": "reservee", "vol": "TU702"}, {"porte": "G11", "etat": "reservee", "vol": "TU703"}, {"porte": "G12", "etat": "reservee", "vol": "TU701"}, {"porte": "G15", "etat": "libre", "vol": ""}, {"porte": "G18", "etat": "libre", "vol": ""}], "zones": [{"zone": "S1", "personnes": "40", "debit_par_min": "10"}], "aretes": [["G10", "G11", 100.0], ["G11", "G12", 100.0], ["G12", "G15", 150.0], ["G15", "G18", 150.0], ["G10", "H", 350.0], ["G12", "H", 250.0], ["G15", "H", 150.0], ["G18", "H", 300.0], ["H", "S1", 100.0], ["S1", "G20", 120.0], ["S1", "G22", 200.0], ["G20", "G22", 100.0], ["G22", "G24", 120.0]]}, "processus": "reparti", "temps_reel": true, "ia_coupee": false, "entete": ["airport : role a (noeud(s) A), 3 vol(s) au programme, IA sans objet, cpu 0, SCHED_FIFO demande, bande IA guidee", "airport : origine du journal 132528351017 ns (CLOCK_MONOTONIC)", "airport : noeud A relie a ses pairs en 181.9 ms", "airport : role c (noeud(s) C), 3 vol(s) au programme, IA 127.0.0.1, cpu 0, SCHED_FIFO demande, bande IA guidee", "airport : origine du journal 132225648828 ns (CLOCK_MONOTONIC)", "airport : noeud C relie a ses pairs en 405.8 ms", "airport : role d (noeud(s) D), 3 vol(s) au programme, IA sans objet, cpu 0, SCHED_FIFO demande, bande IA guidee", "airport : origine du journal 131919709512 ns (CLOCK_MONOTONIC)", "airport : noeud D relie a ses pairs en 802.9 ms"], "lignes": [{"t": -5517.810778, "sc": "--:--:--", "noeud": "D", "tache": "NET", "texte": "liaison avec C etablie"}, {"t": -5516.857462, "sc": "--:--:--", "noeud": "C", "tache": "NET", "texte": "liaison avec D etablie"}, {"t": -5200.890462, "sc": "--:--:--", "noeud": "C", "tache": "NET", "texte": "liaison avec A etablie"}, {"t": -5200.366273, "sc": "--:--:--", "noeud": "A", "tache": "NET", "texte": "liaison avec C etablie"}, {"t": -5192.279462, "sc": "--:--:--", "noeud": "C", "tache": "C", "texte": "connecte au noeud B (127.0.0.1:5001)"}, {"t": -5117.535778, "sc": "--:--:--", "noeud": "D", "tache": "NET", "texte": "liaison avec A etablie"}, {"t": -5116.904273, "sc": "--:--:--", "noeud": "A", "tache": "NET", "texte": "liaison avec D etablie"}, {"t": -5111.826273, "sc": "--:--:--", "noeud": "A", "tache": "T0", "texte": "en attente du simulateur sur le port 5000"}, {"t": -5093.780462, "sc": "--:--:--", "noeud": "C", "tache": "T8", "texte": "attente a la securite : 4.0 min"}, {"t": -5093.775778, "sc": "--:--:--", "noeud": "D", "tache": "T2", "texte": "zone S1 : 40 personnes, attente 4.0 min publiee"}, {"t": -5002.882273, "sc": "--:--:--", "noeud": "A", "tache": "T0", "texte": "simulateur connecte (127.0.0.1:52674)"}, {"t": 0.0, "sc": "10:05:00", "noeud": "SIM", "tache": "INJ", "texte": "envoie evt-0001 FLIGHT_DELAY"}, {"t": 0.394727, "sc": "10:05:00", "noeud": "A", "tache": "T0", "texte": "recu evt-0001 FLIGHT_DELAY (transit 0.364 ms) vol=TU701 retard_min=25 passagers=240 correspondances=35"}, {"t": 8.604538, "sc": "10:05:00", "noeud": "C", "tache": "T8", "texte": "DECISION TU701 (retard) : porte G12, risque 0.849 [IA], PRIORITAIRE, bande IA 46, T8 8.092 ms, bout en bout 8.218 ms"}, {"t": 8.633222, "sc": "10:05:00", "noeud": "D", "tache": "T6", "texte": "TU701 : G12>H>S1>G22, 550 m, 7.9 min de marche + 4.0 min de securite, bande IA 46, demande un bus"}, {"t": 8.639222, "sc": "10:05:00", "noeud": "D", "tache": "T6", "texte": "TU701 attend un bus (bande 46), dernier bus utile a 10:58:10"}, {"t": 8.641222, "sc": "10:05:00", "noeud": "D", "tache": "T6", "texte": "TU701 : bus B1 obtenu a 10:05:00 apres 0.0 min d'attente"}, {"t": 8.659222, "sc": "10:05:00", "noeud": "D", "tache": "T7", "texte": "NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:56:35 : correspondance tenue"}, {"t": 8.661222, "sc": "10:05:00", "noeud": "D", "tache": "T7", "texte": "TU701 : notification 8.297 ms apres l'evenement d'origine"}, {"t": 2999.05156, "sc": "10:08:00", "noeud": "SIM", "tache": "INJ", "texte": "envoie evt-0002 GATE_DOWN"}, {"t": 2999.221727, "sc": "10:08:00", "noeud": "A", "tache": "T0", "texte": "recu evt-0002 GATE_DOWN (transit 0.147 ms) porte=G12 cause=passerelle en panne"}, {"t": 2999.305727, "sc": "10:08:00", "noeud": "A", "tache": "T5", "texte": "ALERTE G12 hors service : retiree des portes attribuables"}, {"t": 2999.307727, "sc": "10:08:00", "noeud": "A", "tache": "T5", "texte": "TU701 perd sa porte G12 : reaffectation demandee a C"}, {"t": 2999.423727, "sc": "10:08:00", "noeud": "A", "tache": "T4", "texte": "[thread 1] porte G15 reservee pour TU701 (la plus proche de G22)"}, {"t": 3007.137538, "sc": "10:08:00", "noeud": "C", "tache": "T8", "texte": "DECISION TU701 (porte_hs) : porte G15, risque 0.835 [IA], PRIORITAIRE, bande IA 46, T8 7.773 ms, bout en bout 7.916 ms"}, {"t": 3007.170222, "sc": "10:08:00", "noeud": "D", "tache": "T6", "texte": "TU701 : G15>H>S1>G22, 450 m, 6.4 min de marche + 4.0 min de securite, bande IA 46"}, {"t": 3007.194222, "sc": "10:08:00", "noeud": "D", "tache": "T7", "texte": "NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:56:15 : correspondance tenue"}, {"t": 3007.197222, "sc": "10:08:00", "noeud": "D", "tache": "T7", "texte": "TU701 : notification 7.999 ms apres l'evenement d'origine"}, {"t": 4999.132945, "sc": "10:10:00", "noeud": "SIM", "tache": "INJ", "texte": "envoie evt-0003 QUEUE_LEVEL"}, {"t": 4999.545727, "sc": "10:10:00", "noeud": "A", "tache": "T0", "texte": "recu evt-0003 QUEUE_LEVEL (transit 0.382 ms) zone=S1 personnes=150"}, {"t": 4999.630727, "sc": "10:10:00", "noeud": "A", "tache": "T0", "texte": "fin de la session 1 du simulateur"}, {"t": 5406.480538, "sc": "10:10:24", "noeud": "C", "tache": "T8", "texte": "attente a la securite : 15.0 min"}, {"t": 5406.576222, "sc": "10:10:24", "noeud": "D", "tache": "T2", "texte": "zone S1 : 150 personnes, attente 15.0 min publiee"}, {"t": 5414.546538, "sc": "10:10:24", "noeud": "C", "tache": "T8", "texte": "DECISION TU701 (file) : porte G15, risque 0.958 [IA], PRIORITAIRE, bande IA 48, T8 8.066 ms, bout en bout 415.013 ms"}, {"t": 5414.643222, "sc": "10:10:24", "noeud": "D", "tache": "T6", "texte": "TU701 : G15>H>S1>G22, 450 m, 6.4 min de marche + 15.0 min de securite, bande IA 48"}, {"t": 5414.665222, "sc": "10:10:24", "noeud": "D", "tache": "T7", "texte": "NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:56:15 : correspondance tenue"}, {"t": 5414.668222, "sc": "10:10:24", "noeud": "D", "tache": "T7", "texte": "TU701 : notification 415.153 ms apres l'evenement d'origine"}, {"t": 6530.058538, "sc": "10:11:31", "noeud": "C", "tache": "NET", "texte": "liaison avec A perdue"}, {"t": 6530.206222, "sc": "10:11:31", "noeud": "D", "tache": "NET", "texte": "liaison avec A perdue"}, {"t": 6854.999538, "sc": "10:11:51", "noeud": "C", "tache": "C", "texte": "connexion au noeud B fermee"}, {"t": 6855.240222, "sc": "10:11:51", "noeud": "D", "tache": "NET", "texte": "liaison avec C perdue"}], "entrees": {"evt-0001": {"type": "FLIGHT_DELAY", "detail": "vol=TU701 retard_min=25 passagers=240 correspondances=35"}, "evt-0002": {"type": "GATE_DOWN", "detail": "porte=G12 cause=passerelle en panne"}, "evt-0003": {"type": "QUEUE_LEVEL", "detail": "zone=S1 personnes=150"}}, "decisions": [{"t": 8.604538, "t_evt": 0.386538, "sc": "10:05:00", "vol": "TU701", "cause": "retard", "porte": "G12", "risque": "0.849", "source": "IA", "prio": "PRIORITAIRE", "bande": "46", "r_t8": 8.092, "e2e": 8.218, "evt": "evt-0001", "type": "FLIGHT_DELAY", "detail": "vol=TU701 retard_min=25 passagers=240 correspondances=35", "depuis_injection": 8.604538, "notification": 8.297, "budget": 400.0, "tenu": true, "marge_min": 30, "porte_depart": "G22", "attente_ia_ms": 7.964}, {"t": 3007.137538, "t_evt": 2999.221538, "sc": "10:08:00", "vol": "TU701", "cause": "porte_hs", "porte": "G15", "risque": "0.835", "source": "IA", "prio": "PRIORITAIRE", "bande": "46", "r_t8": 7.773, "e2e": 7.916, "evt": "evt-0002", "type": "GATE_DOWN", "detail": "porte=G12 cause=passerelle en panne", "depuis_injection": 8.085978, "notification": 7.999, "budget": 400.0, "tenu": true, "marge_min": 30, "porte_depart": "G22", "attente_ia_ms": 7.566}, {"t": 5414.546538, "t_evt": 4999.533538, "sc": "10:10:24", "vol": "TU701", "cause": "file", "porte": "G15", "risque": "0.958", "source": "IA", "prio": "PRIORITAIRE", "bande": "48", "r_t8": 8.066, "e2e": 415.013, "evt": "evt-0003", "type": "QUEUE_LEVEL", "detail": "zone=S1 personnes=150", "depuis_injection": 415.413593, "notification": 415.153, "budget": 750.0, "tenu": true, "marge_min": 30, "porte_depart": "G22", "attente_ia_ms": 7.949}], "taches": [{"Tâche": "T0", "Nœud": "A", "Rôle": "Acquisition des événements", "Type": "sporadique", "Prio": "85", "P ou Tmin (ms)": "20", "D (ms)": "20", "Activations": "3", "C estimé (ms)": "1.000", "C max mesuré (ms)": "0.027", "C moyen (ms)": "0.024", "R max (ms)": "0.046", "R moyen (ms)": "0.041", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T5", "Nœud": "A", "Rôle": "Alerte critique (porte HS)", "Type": "sporadique", "Prio": "80", "P ou Tmin (ms)": "200", "D (ms)": "50", "Activations": "1", "C estimé (ms)": "2.000", "C max mesuré (ms)": "0.010", "C moyen (ms)": "0.010", "R max (ms)": "0.122", "R moyen (ms)": "0.122", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T1", "Nœud": "A", "Rôle": "Surveillance des vols", "Type": "périodique", "Prio": "75", "P ou Tmin (ms)": "100", "D (ms)": "100", "Activations": "117", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.027", "C moyen (ms)": "0.005", "R max (ms)": "0.480", "R moyen (ms)": "0.162", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T4 (×3)", "Nœud": "A", "Rôle": "Allocation des portes", "Type": "sporadique", "Prio": "74", "P ou Tmin (ms)": "100", "D (ms)": "100", "Activations": "1", "C estimé (ms)": "3.000", "C max mesuré (ms)": "0.013", "C moyen (ms)": "0.013", "R max (ms)": "0.045", "R moyen (ms)": "0.045", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T9", "Nœud": "A", "Rôle": "Vidage du journal", "Type": "périodique", "Prio": "10", "P ou Tmin (ms)": "1000", "D (ms)": "1000", "Activations": "12", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.570", "C moyen (ms)": "0.108", "R max (ms)": "10.583", "R moyen (ms)": "2.015", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T8", "Nœud": "C", "Rôle": "Décision (attente IA comprise)", "Type": "sporadique", "Prio": "70", "P ou Tmin (ms)": "100", "D (ms)": "250", "Activations": "4", "C estimé (ms)": "2.000", "C max mesuré (ms)": "0.165", "C moyen (ms)": "0.116", "R max (ms)": "8.120", "R moyen (ms)": "6.006", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T9", "Nœud": "C", "Rôle": "Vidage du journal", "Type": "périodique", "Prio": "10", "P ou Tmin (ms)": "1000", "D (ms)": "1000", "Activations": "13", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.453", "C moyen (ms)": "0.119", "R max (ms)": "10.241", "R moyen (ms)": "2.275", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T6 (×4)", "Nœud": "D", "Rôle": "Chemin du groupe (bande IA)", "Type": "sporadique", "Prio": "40", "P ou Tmin (ms)": "100", "D (ms)": "300", "Activations": "3", "C estimé (ms)": "10.000", "C max mesuré (ms)": "0.014", "C moyen (ms)": "0.014", "R max (ms)": "0.130", "R moyen (ms)": "0.090", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T2", "Nœud": "D", "Rôle": "Files de sécurité", "Type": "périodique", "Prio": "55", "P ou Tmin (ms)": "500", "D (ms)": "500", "Activations": "24", "C estimé (ms)": "20.000", "C max mesuré (ms)": "0.029", "C moyen (ms)": "0.004", "R max (ms)": "0.612", "R moyen (ms)": "0.218", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T7", "Nœud": "D", "Rôle": "Notification (bande IA)", "Type": "sporadique", "Prio": "40", "P ou Tmin (ms)": "100", "D (ms)": "500", "Activations": "3", "C estimé (ms)": "2.000", "C max mesuré (ms)": "0.008", "C moyen (ms)": "0.008", "R max (ms)": "0.017", "R moyen (ms)": "0.017", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T9", "Nœud": "D", "Rôle": "Vidage du journal", "Type": "périodique", "Prio": "10", "P ou Tmin (ms)": "1000", "D (ms)": "1000", "Activations": "12", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.601", "C moyen (ms)": "0.116", "R max (ms)": "13.840", "R moyen (ms)": "2.538", "Dépassements": "0", "Retardées par Tmin": "0"}], "groupes": [{"Vol": "TU701", "Passagers": "35", "Risque": "0.958", "Bande IA": "48", "Transport": "bus B1", "Rang bus": "1", "Demande du bus": "10:05:00", "Bus obtenu": "10:05:00", "Groupe prêt": "10:52:45", "Arrivée porte de départ": "10:56:15", "Fermeture": "11:02:00", "Correspondance": "tenue", "Notification": "10:05:00", "Événement → notification (ms)": "8.3"}], "resume": {"portes": ["G10:TU702 G11:TU703 G12:HS G15:TU701 G18:libre"], "correspondances": ["35", "35"], "bus": ["4", "5"]}, "ia": ["B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001", "B : connexion de 127.0.0.1:38070", "B : 127.0.0.1:38070 deconnecte", "B : connexion de 127.0.0.1:38082", "B : C-0001 TU701 risque 0.849 (prioritaire) inference 7.121 ms, attente 0.294 ms", "B : C-0005 TU701 risque 0.835 (prioritaire) inference 6.632 ms, attente 0.343 ms", "B : C-0008 TU701 risque 0.958 (prioritaire) inference 6.295 ms, attente 1.017 ms", "B : 127.0.0.1:38082 deconnecte", "B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 6.632 ms, 99e centile 7.111 ms, max 7.121 ms"], "codes": "a=0 c=0 d=0"};</script>
+<script>/* AI Smart Airport : rejoue une execution etape par etape (ui/serveur.py fournit les donnees). */
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+const SVG = "http://www.w3.org/2000/svg";
+const EXPORT = window.DONNEES_EXPORT || null;
+
+/* ------------------------------------------------------------------ */
+/* Outils                                                              */
+/* ------------------------------------------------------------------ */
+function fmt(x, n = 1) {
+  if (x === null || x === undefined || x === "" || isNaN(Number(x))) return "—";
+  return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: n, maximumFractionDigits: n });
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function el(nom, attrs = {}, parent = null) {
+  const e = document.createElementNS(SVG, nom);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function texteSvg(parent, x, y, txt, cls) {
+  const t = el("text", { x, y, class: cls }, parent);
+  t.textContent = txt;
+  return t;
+}
+function hms(sec) {
+  const s = Math.round(sec);
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, "0")).join(":");
+}
+function sec(h) {
+  const m = /^(\d+):(\d+)(?::(\d+))?$/.exec(h || "");
+  return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) : null;
+}
+function detailVers(objet) {          /* "vol=TU701 retard_min=25" -> {vol: "TU701", ...} */
+  const o = {};
+  for (const m of (objet || "").matchAll(/(\w+)=(\S+(?: \S+)*?)(?= \w+=|$)/g)) o[m[1]] = m[2];
+  return o;
+}
+async function api(url, options) {
+  const r = await fetch(url, options);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.erreur || r.statusText);
+  return j;
+}
+
+/* ------------------------------------------------------------------ */
+/* Plan de l'aeroport                                                  */
+/* ------------------------------------------------------------------ */
+const POSITIONS = {
+  G10: [80, 70], G11: [195, 70], G12: [310, 70], G15: [455, 70], G18: [600, 70],
+  H: [430, 215], S1: [610, 300],
+  G20: [790, 200], G22: [800, 330], G24: [925, 380],
+};
+const TACHES = {   /* priorite, deadline, type : pour les explications */
+  T0: "T0 (sporadique, priorité 85, D = 20 ms)", T5: "T5 (sporadique, priorité 80, D = 50 ms)",
+  T1: "T1 (périodique, priorité 75, P = D = 100 ms)", T4: "T4 (pool de 3 threads, priorité 74, D = 100 ms)",
+  T8: "T8 (sporadique, priorité 70, D = 250 ms)", T2: "T2 (périodique, priorité 55, P = D = 500 ms)",
+  T6: "T6 (pool de 4 threads, bande IA, D = 300 ms)", T7: "T7 (bande IA, D = 500 ms)",
+};
+
+function positionsAeroport(aero) {
+  const pos = { ...POSITIONS };
+  const noms = new Set();
+  aero.aretes.forEach(([a, b]) => { noms.add(a); noms.add(b); });
+  aero.portes.forEach((p) => noms.add(p.porte));
+  aero.vols.forEach((v) => { noms.add(v.porte); noms.add(v.porte_depart); });
+  const inconnus = [...noms].filter((n) => n && !pos[n]).sort();
+  inconnus.forEach((n, i) => { pos[n] = [60 + (i % 13) * 72, i < 13 ? 405 : 160]; });
+  return pos;
+}
+
+/* ------------------------------------------------------------------ */
+/* Etat de l'aeroport, reconstruit en appliquant les etapes une a une  */
+/* ------------------------------------------------------------------ */
+function etatInitial(ex) {
+  const a = ex.aeroport;
+  const etat = { portes: {}, vols: {}, zones: {}, groupes: {}, heure: null, bus_libres: 5, decision: null };
+  a.portes.forEach((p) => { etat.portes[p.porte] = { etat: p.etat === "hs" ? "hs" : p.etat, vol: p.vol || "" }; });
+  a.vols.forEach((v) => {
+    etat.vols[v.vol] = { ...v, retard: 0, estimee: v.arrivee_prevue, porte_actuelle: v.porte, risque: null,
+                         source: null, bande: null, marge: null, prioritaire: null, touche: false };
+  });
+  a.zones.forEach((z) => {
+    etat.zones[z.zone] = { personnes: +z.personnes, debit: +z.debit_par_min, attente: +z.personnes / +z.debit_par_min };
+  });
+  const occupes = (ex.scenario.bus_occupes || "").split(",").filter(Boolean).length;
+  etat.bus_libres = 5 - occupes;
+  return etat;
+}
+
+/* Chaque regle reconnait une ligne de journal et rend une etape : titre, explication,
+   notion du cours, messages a animer, effet sur l'etat. */
+function construireEtapes(ex) {
+  const etapes = [];
+  const lignes = ex.lignes;
+  const decisions = ex.decisions.slice();
+  const debut = lignes.filter((l) => l.t < -0.001);
+  const reparti = ex.processus === "reparti";
+
+  etapes.push({
+    i: debut.length - 1, t: null, noeuds: ["A", "B", "C", "D"], tache: "",
+    titre: "Démarrage du système",
+    texte: `<p>${reparti ? "Quatre processus" : "Deux processus"} démarrent : <b>B</b>, l'IA en Python (forêt aléatoire, port 5001),
+      et ${reparti ? "<b>A</b>, <b>C</b>, <b>D</b> en trois processus C/POSIX reliés par TCP" : "<b>A</b>, <b>C</b>, <b>D</b> dans un seul processus C/POSIX"}.
+      Tous les threads tournent en <b>${ex.temps_reel ? "SCHED_FIFO" : "SCHED_OTHER"}</b>, épinglés sur le cœur 0.</p>
+      <p>Situation de départ : ${ex.aeroport.vols.map((v) => `<b>${esc(v.vol)}</b> attendu à ${esc(v.arrivee_prevue)} porte ${esc(v.porte)}`).join(", ")}.
+      ${ex.aeroport.zones.map((z) => `File de sécurité ${esc(z.zone)} : ${esc(z.personnes)} personnes.`).join(" ")}</p>`,
+    notion: ex.temps_reel
+      ? "<b>SCHED_FIFO</b> : priorités fixes, le plus prioritaire s'exécute toujours. Un seul cœur : l'ordre est celui des priorités, pas du parallélisme."
+      : "Pas root : les threads tournent en SCHED_OTHER. Tout fonctionne, mais les mesures ne sont pas temps réel (lancer avec sudo).",
+    fleches: [], effet: () => {},
+  });
+
+  const ajouter = (l, idx, e) => {
+    const v = /(TU\d+)/.exec(e.titre || "");
+    etapes.push({ i: idx, t: l.t, sc: l.sc, noeuds: [l.noeud], tache: l.tache, vol: v ? v[1] : null, ...e });
+  };
+  const enAttente = new Map();      /* groupes qui attendent un bus, et leur priorite */
+
+  lignes.forEach((l, idx) => {
+    if (l.t < -0.001) return;
+    const x = l.texte;
+    let m;
+
+    if (l.noeud === "SIM" && (m = /^envoie (evt-\d+) (\S+)/.exec(x))) {
+      const e = ex.entrees[m[1]] || { detail: "" };
+      const d = detailVers(e.detail);
+      let quoi = "";
+      if (m[2] === "FLIGHT_DELAY") quoi = `<b>${esc(d.vol)}</b> annonce <span class="chiffre retard">${esc(d.retard_min)} min de retard</span> (${esc(d.passagers || "?")} passagers, dont <b>${esc(d.correspondances || "?")} en correspondance</b>).`;
+      else if (m[2] === "GATE_DOWN") quoi = `La porte <b>${esc(d.porte)}</b> tombe en panne${d.cause ? ` (${esc(d.cause)})` : ""}.`;
+      else if (m[2] === "QUEUE_LEVEL") quoi = `La file de sécurité <b>${esc(d.zone)}</b> monte à <b>${esc(d.personnes)} personnes</b>.`;
+      else if (m[2] === "GATE_RELEASE") quoi = `La porte <b>${esc(d.porte)}</b> est libérée.`;
+      ajouter(l, idx, {
+        noeuds: ["SIM"], titre: `Événement : ${m[2]}`,
+        texte: `<p>${quoi}</p><p>Le simulateur envoie le message <code>${esc(m[2])}</code> au nœud A, sur TCP, en une ligne JSON horodatée (CLOCK_MONOTONIC).</p>`,
+        notion: "Le <b>simulateur</b> rejoue le scénario en temps accéléré (1 min d'aéroport = 1 s réelle), à des dates absolues : pas de dérive.",
+        fleches: [["SIM", "A", m[2]]], effet: () => {},
+      });
+      return;
+    }
+    if (l.tache === "T0" && (m = /^recu (evt-\d+) (\S+) \(transit ([\d.]+) ms\)\s*(.*)$/.exec(x))) {
+      const d = detailVers(m[4]);
+      let suite = "", fl = [], effet = () => {};
+      if (m[2] === "FLIGHT_DELAY") {
+        suite = `Il met à jour la <b>table des vols</b> (A en est le seul propriétaire) et prévient C par un message <code>EVENT</code>.`;
+        fl = [["A", "C", "EVENT retard"]];
+        effet = (s) => {
+          const v = s.vols[d.vol];
+          if (v) { v.retard = +d.retard_min; v.estimee = hms(sec(v.arrivee_prevue) + 60 * v.retard); v.touche = true; }
+        };
+      } else if (m[2] === "GATE_DOWN") {
+        suite = `Il confie la panne à <b>T5</b>, la tâche d'alerte (file non bloquante).`;
+      } else if (m[2] === "QUEUE_LEVEL") {
+        suite = `Il transmet la mesure au nœud D, qui gère les files de sécurité.`;
+        fl = [["A", "D", "QUEUE_LEVEL"]];
+      } else if (m[2] === "GATE_RELEASE") {
+        suite = `Il rend la porte au moniteur des portes.`;
+      }
+      ajouter(l, idx, {
+        titre: `A reçoit ${m[2]}`,
+        texte: `<p><b>${TACHES.T0}</b> lit le message, le valide et l'aiguille. Temps de transit mesuré : <span class="chiffre">${fmt(m[3], 3)} ms</span>.</p><p>${suite}</p>`,
+        notion: "<b>Tâche sporadique</b> : T0 se réveille à chaque événement, au plus une fois par Tmin = 20 ms. C'est la deadline la plus courte, donc la priorité la plus haute (Deadline Monotonic).",
+        fleches: fl, effet,
+      });
+      return;
+    }
+    if (l.tache === "T5" && (m = /^ALERTE (\S+) hors service/.exec(x))) {
+      ajouter(l, idx, {
+        titre: `Alerte : ${m[1]} hors service`,
+        texte: `<p><b>${TACHES.T5}</b> retire <b>${esc(m[1])}</b> des portes attribuables, dans le <b>moniteur des portes</b>.</p>`,
+        notion: "<b>Deadline Monotonic</b> : T5 a D = 50 ms pour Tmin = 200 ms. Avec RM (par période), elle passerait derrière T1, T4 et T8 ; avec DM elle passe juste après T0.",
+        fleches: [], effet: (s) => { s.portes[m[1]] = { etat: "hs", vol: "" }; s.change = m[1]; },
+      });
+      return;
+    }
+    if (l.tache === "T5" && (m = /^(\S+) perd sa porte (\S+)/.exec(x))) {
+      ajouter(l, idx, {
+        titre: `${m[1]} perd sa porte ${m[2]}`,
+        texte: `<p>Le vol <b>${esc(m[1])}</b> occupait <b>${esc(m[2])}</b> : il n'a plus de porte. A prévient C (<code>EVENT porte_hs</code>) pour qu'il décide d'une réaffectation.</p>`,
+        notion: "A est le <b>seul propriétaire</b> des portes : C ne les modifie jamais, il les demande.",
+        fleches: [["A", "C", "EVENT porte_hs"]],
+        effet: (s) => { const v = s.vols[m[1]]; if (v) { v.porte_actuelle = ""; v.touche = true; } },
+      });
+      return;
+    }
+    if (l.tache === "T4" && (m = /porte (\S+) reservee pour (\S+) \(la plus proche de (\S+)\)/.exec(x))) {
+      ajouter(l, idx, {
+        titre: `Porte ${m[1]} réservée pour ${m[2]}`,
+        texte: `<p>C a demandé une porte (<code>GATE_REQ</code>). Un thread de <b>${TACHES.T4}</b> entre dans le moniteur et réserve <b>${esc(m[1])}</b>, la porte libre la plus proche de <b>${esc(m[3])}</b> (la porte du vol suivant), puis répond <code>GATE_ACK</code>.</p>`,
+        notion: "<b>Moniteur des portes</b> : un sémaphore compte les portes libres, un mutex à héritage de priorité protège l'état. « Choisir une porte libre » et « la marquer réservée » forment une seule section critique : aucune double réservation (0 sur 1000 essais, contre 7 sans verrou).",
+        fleches: [["C", "A", "GATE_REQ"], ["A", "C", "GATE_ACK " + m[1]]],
+        effet: (s) => {
+          for (const [n, p] of Object.entries(s.portes)) if (p.vol === m[2] && p.etat === "reservee") s.portes[n] = { etat: "libre", vol: "" };
+          s.portes[m[1]] = { etat: "reservee", vol: m[2] };
+          const v = s.vols[m[2]]; if (v) { v.porte_actuelle = m[1]; v.touche = true; }
+          s.change = m[1];
+        },
+      });
+      return;
+    }
+    if (l.tache === "T4" && (m = /aucune porte libre pour (\S+)/.exec(x))) {
+      ajouter(l, idx, {
+        titre: `Aucune porte libre pour ${m[1]}`,
+        texte: `<p>Le moniteur n'a trouvé aucune porte libre à temps (attente bornée à 60 ms pour un vol prioritaire). A répond un refus.</p>`,
+        notion: "<b>Attente bornée</b> : une tâche temps réel n'attend jamais indéfiniment une ressource.",
+        fleches: [["C", "A", "GATE_REQ"], ["A", "C", "refus"]], effet: () => {},
+      });
+      return;
+    }
+    if (l.tache === "T0" && (m = /^porte (\S+) liberee/.exec(x))) {
+      ajouter(l, idx, {
+        titre: `Porte ${m[1]} libérée`, texte: `<p>Le vol est parti : <b>${esc(m[1])}</b> redevient attribuable.</p>`,
+        notion: "Libérer une porte fait un <b>V</b> sur le sémaphore des portes libres : un thread en attente peut la prendre.",
+        fleches: [], effet: (s) => { s.portes[m[1]] = { etat: "libre", vol: "" }; s.change = m[1]; },
+      });
+      return;
+    }
+    if (l.tache === "T2" && (m = /^zone (\S+) : (\d+) personnes, attente ([\d.]+) min publiee/.exec(x))) {
+      const z = ex.aeroport.zones.find((q) => q.zone === m[1]);
+      ajouter(l, idx, {
+        titre: `Sécurité ${m[1]} : ${m[2]} personnes`,
+        texte: `<p><b>${TACHES.T2}</b> recalcule l'attente : ${esc(m[2])} personnes ÷ ${esc(z ? z.debit_par_min : "?")} par minute = <span class="chiffre">${fmt(m[3], 0)} min</span>, et la publie pour C.</p>
+          <p>La mesure n'est prise en compte qu'à la période suivante de T2 : la décision liée à la file arrive donc environ 400 ms après l'événement (budget de 750 ms = période de T2 + deadline de T8).</p>`,
+        notion: "<b>Tâche périodique</b> : T2 se réveille toutes les 500 ms à une date absolue (clock_nanosleep, TIMER_ABSTIME). Elle échantillonne la file au lieu de réagir à chaque mesure.",
+        fleches: [], effet: (s) => { s.zones[m[1]] = { ...(s.zones[m[1]] || {}), personnes: +m[2], attente: +m[3] }; },
+      });
+      return;
+    }
+    if (l.tache === "T8" && (m = /^DECISION (\S+) \(([^)]+)\) : porte (\S+), risque (\S+) \[([^\]]+)\], (\S+), bande IA (\d+), T8 ([\d.]+) ms, bout en bout ([\d.]+) ms/.exec(x))) {
+      const d = decisions.find((q) => q.vol === m[1] && Math.abs(q.t - l.t) < 1) || {};
+      const ia = m[5] === "IA";
+      const risque = parseFloat(m[4]);
+      const budget = d.budget || (m[2] === "file" ? 750 : 400);
+      const total = d.depuis_injection ?? +m[9];
+      const calcul = ia ? `30 + 19 × ${fmt(risque, 3)} = <b>${m[7]}</b>` : `<b>${m[7]}</b> (ordre fixe : risque inconnu)`;
+      ajouter(l, idx, {
+        titre: `Décision pour ${m[1]} (${m[2] === "porte_hs" ? "porte en panne" : m[2]})`,
+        texte: `<p><b>${TACHES.T8}</b> décide :</p>
+          <p>· Porte : <b>${esc(m[3])}</b><br>
+          · Risque de rater la correspondance : ${ia ? `<span class="chiffre">${fmt(risque, 3)}</span> (IA, seuil 0,30)` : `<span class="source-repli">${esc(m[5])}</span>`} → <b>${m[6] === "PRIORITAIRE" ? "groupe prioritaire" : "groupe normal"}</b><br>
+          · Priorité du groupe dans la bande IA : ${calcul}${d.marge_min != null ? `<br>· Marge de correspondance : <b>${fmt(d.marge_min, 0)} min</b>` : ""}</p>
+          <p>Temps de T8 : <span class="chiffre">${fmt(m[8], 1)} ms</span> (D = 250 ms) · événement → décision : <span class="chiffre">${fmt(total, 1)} ms</span> (budget ${budget} ms).</p>`,
+        notion: ia
+          ? "<b>L'IA conseille</b> : C l'attend au plus 200 ms (sem_clockwait sur CLOCK_MONOTONIC). Son risque ne change que la priorité du groupe dans la bande 30–49 : les tâches critiques gardent leurs priorités DM."
+          : "<b>Règle de repli</b> : l'IA n'a pas répondu dans les 200 ms. C décide seul avec une règle déterministe (plus de 20 passagers en correspondance et marge < 40 min → prioritaire). La deadline est tenue sans l'IA.",
+        fleches: ia ? [["C", "B", "PREDICT_REQ"], ["B", "C", "RISK " + fmt(risque, 2)], ["C", "D", "GROUP_REQ"]]
+                    : [["C", "B", "PREDICT_REQ", "repli"], ["C", "D", "GROUP_REQ"]],
+        decision: d,
+        effet: (s) => {
+          const v = s.vols[m[1]];
+          if (v) Object.assign(v, { risque: ia ? risque : null, source: m[5], bande: +m[7], prioritaire: m[6] === "PRIORITAIRE",
+                                    marge: d.marge_min ?? v.marge, touche: true });
+          s.decision = d;
+        },
+      });
+      return;
+    }
+    if (l.tache === "T6" && (m = /^(\S+) : ([\w>]+), (\d+) m, ([\d.]+) min de marche \+ ([\d.]+) min de securite, bande IA (\d+)(, demande un bus)?/.exec(x))) {
+      const chemin = m[2].split(">");
+      ajouter(l, idx, {
+        titre: `Chemin du groupe ${m[1]}`,
+        texte: `<p><b>${TACHES.T6}</b> calcule le plus court chemin : <b>${chemin.join(" → ")}</b>, <span class="chiffre">${m[3]} m</span>, soit ${fmt(m[4], 1)} min de marche + ${fmt(m[5], 0)} min de sécurité.</p>
+          <p>Le thread prend la priorité du groupe (<b>${m[6]}</b>).${m[7] ? " Plus de 400 m : le groupe <b>demande un bus</b>." : ""}</p>`,
+        notion: "<b>Bande IA (30–49)</b> : le seul endroit où l'IA réordonne. Le thread prend la priorité du groupe (pthread_setschedprio) : le groupe le plus à risque calcule et obtient un bus le premier. Chemin : algorithme de Dijkstra sur le graphe des portes.",
+        fleches: [], effet: (s) => {
+          s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), chemin, distance: +m[3], bande: +m[6], transport: m[7] ? "demande un bus" : "à pied" };
+        },
+      });
+      return;
+    }
+    if (l.tache === "T6" && (m = /^(\S+) attend un bus \(bande (\d+)\), dernier bus utile a (\S+)/.exec(x))) {
+      enAttente.set(m[1], +m[2]);
+      ajouter(l, idx, {
+        titre: `${m[1]} attend un bus`,
+        texte: `<p>Le groupe attend un bus sur le <b>sémaphore des bus</b>, au plus jusqu'à ${esc(m[3])} (après, un bus ne servirait plus à rien).</p>`,
+        notion: "<b>Sémaphore compteur</b> (5 bus). Quand un bus se libère (sem_post), le noyau réveille le thread en attente <b>le plus prioritaire</b>, donc le groupe le plus à risque ; à priorité égale, le premier arrivé.",
+        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: "attend un bus" }; },
+      });
+      return;
+    }
+    if (l.tache === "T6" && (m = /^(\S+) : bus (\S+) obtenu a (\S+) apres ([\d.]+) min d'attente/.exec(x))) {
+      const moi = enAttente.get(m[1]);
+      enAttente.delete(m[1]);
+      const autres = [...enAttente.entries()];
+      const choix = autres.length
+        ? `<p>${autres.map(([v, b]) => `<b>${esc(v)}</b> (priorité ${b})`).join(", ")} attend${autres.length > 1 ? "ent" : ""} aussi.
+           Le noyau a réveillé <b>${esc(m[1])}</b>${moi != null ? ` (priorité ${moi})` : ""} : ${autres.some(([, b]) => b < (moi ?? 0)) ? "le plus prioritaire, donc le plus à risque selon l'IA" : "premier arrivé à priorité égale"}.</p>`
+        : "";
+      ajouter(l, idx, {
+        titre: `${m[1]} obtient le bus ${m[2]}`,
+        texte: `<p>Bus <b>${esc(m[2])}</b> obtenu à ${esc(m[3])}, après ${fmt(m[4], 1)} min d'attente.</p>${choix}`,
+        notion: autres.length
+          ? "<b>Réveil par priorité</b> : sur un sémaphore POSIX, le thread en attente le plus prioritaire (SCHED_FIFO) passe en premier. En ordre fixe (tous à 40), ce serait le premier arrivé : l'IA change qui attrape sa correspondance."
+          : "Opération <b>P</b> sur le sémaphore des bus : jamais plus de 5 groupes transportés à la fois.",
+        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: `bus ${m[2]}` }; s.bus_libres -= 1; },
+      });
+      return;
+    }
+    if (l.tache === "T6" && (m = /^(\S+) : aucun bus avant (\S+), le groupe marchera/.exec(x))) {
+      enAttente.delete(m[1]);
+      ajouter(l, idx, {
+        titre: `Pas de bus pour ${m[1]}`,
+        texte: `<p>Aucun bus ne s'est libéré avant ${esc(m[2])} : le groupe marchera.</p>`,
+        notion: "<b>Attente bornée</b> : l'attente d'un bus s'arrête à la dernière heure où il serait utile.",
+        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: "à pied (pas de bus)" }; },
+      });
+      return;
+    }
+    if (l.tache === "T2" && (m = /^bus (\S+) libere/.exec(x))) {
+      ajouter(l, idx, {
+        titre: `Bus ${m[1]} de nouveau libre`, texte: `<p>T2 rend le bus <b>${esc(m[1])}</b> (opération <b>V</b>).</p>`,
+        notion: "Le <b>V</b> réveille le groupe en attente le plus prioritaire : c'est ici que l'ordre guidé par l'IA fait la différence.",
+        fleches: [], effet: (s) => { s.bus_libres += 1; },
+      });
+      return;
+    }
+    if (l.tache === "T7" && (m = /^NOTIFICATION (\S+)( \[PRIORITAIRE\])? : (.*): correspondance (tenue|MANQUEE)/.exec(x))) {
+      const suite = lignes.slice(idx + 1, idx + 4).find((q) => q.tache === "T7" && q.texte.startsWith(m[1] + " : notification"));
+      const ms = suite ? /([\d.]+) ms/.exec(suite.texte) : null;
+      const tenue = m[4] === "tenue";
+      ajouter(l, idx, {
+        titre: `Les passagers de ${m[1]} sont prévenus`,
+        texte: `<p><b>${TACHES.T7}</b> envoie au groupe :</p><p style="font-style:italic">« ${esc(m[3].trim())} »</p>
+          <p>Correspondance : <span class="${tenue ? "etat-ok" : "etat-ko"}">${tenue ? "tenue ✓" : "MANQUÉE ✗"}</span>${ms ? ` · événement → notification : <span class="chiffre">${fmt(ms[1], 1)} ms</span>` : ""}</p>`,
+        notion: "Fin de la chaîne : <b>événement → T0 → T8 (porte, IA) → T6 → T7</b>, en quelques millisecondes, sous les deadlines.",
+        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), statut: tenue ? "tenue" : "manquée" }; },
+      });
+      return;
+    }
+    if (/DEPASSEMENT/.test(x)) {
+      ajouter(l, idx, {
+        titre: "Deadline dépassée", texte: `<p class="etat-ko">${esc(x)}</p>`,
+        notion: "Un dépassement est compté quand le temps de réponse R dépasse la deadline D.", fleches: [], effet: () => {},
+      });
+      return;
+    }
+    if (l.tache === "T8" && /repli|aucune porte obtenue/.test(x) && !/^DECISION/.test(x)) {
+      ajouter(l, idx, { titre: "C : délai dépassé", texte: `<p>${esc(x)}</p>`, notion: "", fleches: [], effet: () => {} });
+    }
+  });
+
+  const fin = lignes.length - 1;
+  etapes.push({ i: fin, t: lignes.length ? lignes[fin].t : 0, noeuds: [], tache: "", titre: "Bilan", fin: true,
+                texte: bilanHtml(ex), notion: "", fleches: [], effet: () => {} });
+  return etapes;
+}
+
+function bilanHtml(ex) {
+  const dep = ex.taches.reduce((s, t) => s + (parseInt(t["Dépassements"], 10) || 0), 0);
+  const tenues = ex.decisions.filter((d) => d.tenu).length;
+  const c = ex.resume.correspondances;
+  const max = ex.decisions.reduce((s, d) => Math.max(s, d.depuis_injection ?? d.e2e), 0);
+  return `<p>· <b>${tenues} / ${ex.decisions.length}</b> décisions dans leur budget (la plus lente : ${fmt(max, 1)} ms)<br>
+    · <b class="${dep ? "etat-ko" : "etat-ok"}">${dep} deadline manquée</b> sur toutes les tâches de tous les nœuds<br>
+    ${c ? `· <b>${c[0]} / ${c[1]}</b> passagers en correspondance tiennent leur vol<br>` : ""}
+    ${ex.resume.portes ? `· Portes à la fin : ${esc(ex.resume.portes[0])}<br>` : ""}
+    · Codes de sortie : ${esc(ex.codes || "—")} (0 = aucune deadline manquée)</p>
+    <p>Voir l'onglet <b>Tâches et deadlines</b> : temps de réponse mesuré de chaque tâche face à sa deadline.</p>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dessins                                                             */
+/* ------------------------------------------------------------------ */
+function dessinerCarte(ex, etat, etape) {
+  const svg = $("#carte");
+  svg.innerHTML = "";
+  const pos = positionsAeroport(ex.aeroport);
+  const departs = {};
+  ex.aeroport.vols.forEach((v) => { (departs[v.porte_depart] ||= []).push(`${v.vol_suivant} ${v.depart_suivant}`); });
+
+  const g = el("g", {}, svg);
+  ex.aeroport.aretes.forEach(([a, b, d]) => {
+    if (!pos[a] || !pos[b]) return;
+    el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "arete" }, g);
+    texteSvg(g, (pos[a][0] + pos[b][0]) / 2 + 4, (pos[a][1] + pos[b][1]) / 2 - 4, `${d} m`, "arete-texte");
+  });
+
+  /* chemins des groupes : celui de l'etape courante en avant, les autres estompes */
+  const focus = etape && etape.vol;
+  const groupes = Object.entries(etat.groupes).filter(([, gr]) => gr.chemin);
+  groupes.sort(([a], [b]) => (a === focus) - (b === focus));
+  groupes.forEach(([vol, gr]) => {
+    const pts = gr.chemin.filter((n) => pos[n]).map((n) => pos[n].join(",")).join(" ");
+    el("polyline", { points: pts, class: `chemin${focus && vol !== focus ? " estompe" : ""}` }, svg);
+  });
+  Object.entries(etat.groupes).filter(([, gr]) => gr.chemin).forEach(([vol, gr], k) => {
+    const eg = el("g", { class: `etiquette-chemin${focus && vol !== focus ? " estompe" : ""}` }, svg);
+    const txt = `${vol} : ${gr.transport || ""}${gr.statut ? " · correspondance " + gr.statut : ""}`;
+    el("rect", { x: 14, y: 300 + k * 26, width: txt.length * 6.7 + 16, height: 21 }, eg);
+    texteSvg(eg, 22, 315 + k * 26, txt, "");
+  });
+
+  const noms = new Set([...Object.keys(pos)]);
+  for (const n of noms) {
+    const [x, y] = pos[n];
+    if (n === "H" || /^H\d*$/.test(n)) {
+      const c = el("g", { class: "carrefour" }, svg);
+      el("circle", { cx: x, cy: y, r: 16 }, c); texteSvg(c, x, y + 4, n, "");
+      continue;
+    }
+    if (etat.zones[n] || /^S\d+$/.test(n)) {
+      const z = etat.zones[n] || { personnes: 0, attente: 0 };
+      const s = el("g", { class: "securite" }, svg);
+      el("rect", { x: x - 70, y: y - 34, width: 140, height: 70, class: "fond" }, s);
+      texteSvg(s, x, y - 15, `Sécurité ${n}`, "nom");
+      texteSvg(s, x, y + 2, `${z.personnes} pers. · ${fmt(z.attente, 0)} min`, "info");
+      el("rect", { x: x - 55, y: y + 12, width: 110, height: 8, class: "jauge-fond" }, s);
+      el("rect", { x: x - 55, y: y + 12, width: Math.min(110, z.personnes / 200 * 110), height: 8, class: "jauge" }, s);
+      continue;
+    }
+    const p = etat.portes[n];
+    let cls = "depart", info = (departs[n] || []).join(" · ") || "";
+    if (p) { cls = p.etat === "hs" ? "hs" : p.etat; info = p.etat === "hs" ? "HORS SERVICE" : (p.vol || "libre"); }
+    else if (!departs[n] && !/^G/.test(n)) continue;
+    const pg = el("g", { class: `porte ${cls}${etat.change === n ? " change" : ""}` }, svg);
+    el("rect", { x: x - 46, y: y - 25, width: 92, height: 50 }, pg);
+    texteSvg(pg, x, y - 3, n, "nom");
+    texteSvg(pg, x, y + 15, info.length > 16 ? info.slice(0, 15) + "…" : info, "info");
+  }
+}
+
+const NOEUDS_FLUX = {
+  SIM: { x: 45, y: 125, role: "simulateur" }, A: { x: 178, y: 125, role: "vols, portes" },
+  C: { x: 362, y: 125, role: "décision" }, B: { x: 508, y: 40, role: "IA (Python)" },
+  D: { x: 508, y: 210, role: "passagers" },
+};
+const DEMI_L = 38, DEMI_H = 25;
+const LIENS = [["SIM", "A"], ["A", "C"], ["C", "A"], ["C", "B"], ["B", "C"], ["C", "D"], ["A", "D"]];
+
+function geometrie(a, b) {
+  const p = NOEUDS_FLUX[a], q = NOEUDS_FLUX[b];
+  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy);
+  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;                /* normale : aller et retour separes */
+  const bord = (u, v) => Math.min(DEMI_L / Math.max(Math.abs(u), 1e-6), DEMI_H / Math.max(Math.abs(v), 1e-6)) + 3;
+  const r = bord(ux, uy);
+  return { p, q, ux, uy, nx, ny, x1: p.x + ux * r + nx * 7, y1: p.y + uy * r + ny * 7,
+           x2: q.x - ux * r + nx * 7, y2: q.y - uy * r + ny * 7 };
+}
+function cheminFleche(a, b) {
+  const g = geometrie(a, b);
+  if (a === "A" && b === "D") return `M ${g.p.x + 8} ${g.p.y + DEMI_H + 2} Q ${g.p.x + 30} ${g.q.y} ${g.q.x - DEMI_L - 3} ${g.q.y + 6}`;
+  return `M ${g.x1} ${g.y1} L ${g.x2} ${g.y2}`;
+}
+function positionEtiquette(a, b) {
+  const g = geometrie(a, b);
+  if (a === "A" && b === "D") return [g.p.x + 92, g.q.y + 22];
+  const mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2;
+  return [mx + g.nx * 15, my + g.ny * 15 + 4];
+}
+
+function dessinerFlux(etape) {
+  const svg = $("#flux");
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  for (const [n, couleur] of [["gris", "#d0d7de"], ["A", "#257de0"], ["B", "#d99500"], ["C", "#f47230"], ["D", "#00a383"], ["SIM", "#8c959f"], ["rouge", "#d1242f"]]) {
+    const m = el("marker", { id: `pointe-${n}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: couleur }, m);
+  }
+  const actives = new Map((etape?.fleches || []).map((f, k) => [`${f[0]}>${f[1]}`, { f, k }]));
+  for (const [a, b] of LIENS) {
+    const act = actives.get(`${a}>${b}`);
+    const repli = act && act.f[3] === "repli";
+    const couleur = repli ? "rouge" : a;
+    const attrs = { d: cheminFleche(a, b), class: `fleche${act ? " active" : ""}${repli ? " repli" : ""}`,
+                    "marker-end": `url(#pointe-${act ? couleur : "gris"})` };
+    if (act && !repli) attrs.style = `stroke: var(--${a})`;
+    el("path", attrs, svg);
+  }
+  const actifs = new Set((etape?.noeuds || []).concat((etape?.fleches || []).flatMap((f) => [f[0], f[1]])));
+  for (const [n, p] of Object.entries(NOEUDS_FLUX)) {
+    const g = el("g", { class: `noeud${actifs.has(n) ? " actif" : ""}` }, svg);
+    el("rect", { x: p.x - DEMI_L, y: p.y - DEMI_H, width: 2 * DEMI_L, height: 2 * DEMI_H, stroke: `var(--${n})` }, g);
+    const t = texteSvg(g, p.x, p.y + 1, n === "SIM" ? "SIM" : n, "lettre"); t.setAttribute("fill", `var(--${n})`);
+    texteSvg(g, p.x, p.y + 16, p.role, "role");
+  }
+  /* messages : etiquette et point qui parcourt la fleche, l'un apres l'autre */
+  (etape?.fleches || []).forEach(([a, b, nom, mode], k) => {
+    const d = cheminFleche(a, b);
+    const [lx, ly] = positionEtiquette(a, b);
+    const t = texteSvg(svg, lx, ly, mode === "repli" ? "pas de réponse (200 ms)" : nom, "msg-texte");
+    t.setAttribute("fill", mode === "repli" ? "var(--rouge)" : `var(--${a})`);
+    const point = el("circle", { r: 6, fill: mode === "repli" ? "var(--rouge)" : `var(--${a})`, opacity: 0 }, svg);
+    const anim = el("animateMotion", { dur: "0.9s", begin: `${0.15 + k * 0.7}s`, fill: "freeze", path: d }, point);
+    el("set", { attributeName: "opacity", to: 1, begin: `${0.15 + k * 0.7}s` }, point);
+    void anim;
+  });
+}
+
+function dessinerVols(etat) {
+  const zone = $("#vols");
+  const vols = Object.values(etat.vols).sort((a, b) => (b.touche - a.touche) || a.arrivee_prevue.localeCompare(b.arrivee_prevue));
+  zone.innerHTML = vols.map((v) => {
+    const g = etat.groupes[v.vol] || {};
+    const risque = v.risque;
+    return `<div class="vol${v.touche ? " touche" : ""}">
+      <div class="ligne1"><span class="code">${esc(v.vol)}</span>
+        <span class="petit">${v.prioritaire === null ? "" : v.prioritaire ? '<span class="etat-ko">PRIORITAIRE</span>' : "normal"}</span></div>
+      <div class="grille-vol">
+        <span>Arrivée</span><span>${esc(v.arrivee_prevue)}${v.retard ? ` → <b>${esc(v.estimee)}</b> <span class="retard">+${v.retard} min</span>` : ""}</span>
+        <span>Porte</span><span>${v.porte_actuelle ? `<b>${esc(v.porte_actuelle)}</b>` : '<span class="etat-ko">aucune</span>'}${v.porte_actuelle !== v.porte ? ` <span class="petit">(prévue ${esc(v.porte)})</span>` : ""}</span>
+        <span>Correspondance</span><span>${esc(v.correspondances)} passagers → ${esc(v.vol_suivant)} à ${esc(v.depart_suivant)}, porte ${esc(v.porte_depart)}</span>
+        ${v.marge != null ? `<span>Marge</span><span><b>${fmt(v.marge, 0)} min</b></span>` : ""}
+        ${g.transport ? `<span>Groupe</span><span>${esc(g.transport)}${g.statut ? ` · <span class="${g.statut === "tenue" ? "etat-ok" : "etat-ko"}">correspondance ${g.statut}</span>` : ""}</span>` : ""}
+      </div>
+      ${v.source ? `<div class="risque"><span>Risque</span>
+        <div class="rail"><div class="valeur" style="width:${risque == null ? 0 : risque * 100}%"></div><div class="seuil" style="left:30%" title="seuil 0,30"></div></div>
+        <b>${risque == null ? `<span class="source-repli">repli</span>` : fmt(risque, 2)}</b><span class="petit">bande ${v.bande}</span></div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function barre(val, max) {
+  const r = Math.max(0, Math.min(1, val / max));
+  const cls = val > max ? "ko" : r > 0.6 ? "haut" : "";
+  return `<div class="barre-budget" title="${fmt(val, 1)} / ${max} ms"><i class="${cls}" style="width:${Math.max(r * 100, 1.5)}%"></i></div>`;
+}
+
+function dessinerDecisions(ex, tCourant) {
+  if (!ex.decisions.length) { $("#decisions").innerHTML = '<p class="petit">Aucune décision dans cette exécution.</p>'; return; }
+  const lignes = ex.decisions.map((d) => {
+    const total = d.depuis_injection ?? d.e2e;
+    const futur = tCourant === null || d.t > tCourant + 0.001;
+    return `<tr class="${futur ? "futur" : ""}">
+      <td>${esc(d.sc)}</td><td><b>${esc(d.vol)}</b><br><span class="petit">${esc(d.type)}</span></td>
+      <td>${esc(d.porte)}</td>
+      <td class="n">${d.source === "IA" ? fmt(d.risque, 3) : "—"}<br><span class="${d.source === "IA" ? "source-ia" : "source-repli"}">${d.source === "IA" ? "IA" : "repli"}</span></td>
+      <td class="n"><b>${fmt(total, 1)}</b> ms<br><span class="petit">budget ${d.budget}</span></td>
+      <td>${barre(total, d.budget)}</td>
+      <td>${d.tenu ? '<span class="etat-ok">✓</span>' : '<span class="etat-ko">✗</span>'}</td></tr>`;
+  }).join("");
+  $("#decisions").innerHTML = `<table><thead><tr><th>Heure</th><th>Vol, événement</th><th>Porte</th><th class="n">Risque</th>
+    <th class="n">Év. → décision</th><th>Part du budget</th><th>Tenu</th></tr></thead><tbody>${lignes}</tbody></table>`;
+}
+
+function dessinerChronologie(ex, etapes, k) {
+  const iMax = etapes[k] ? etapes[k].i : -1;
+  const iCourant = etapes[k] && k > 0 ? etapes[k].i : -2;
+  const html = ex.lignes.map((l, idx) => {
+    const cls = idx > iMax ? "futur" : idx === iCourant ? "courant" : "";
+    return `<tr class="cliquable ${cls}" data-i="${idx}"><td class="n">${l.t < 0 ? "démarrage" : fmt(l.t, 1)}</td><td>${esc(l.sc)}</td>
+      <td><span class="badge-noeud ${esc(l.noeud)}">${esc(l.noeud)}</span></td><td>${esc(l.tache)}</td><td>${esc(l.texte)}</td></tr>`;
+  }).join("");
+  $("#chronologie").innerHTML = `<table><thead><tr><th class="n">t (ms)</th><th>Heure</th><th>Nœud</th><th>Tâche</th><th>Journal</th></tr></thead><tbody>${html}</tbody></table>
+    <p class="note-tableau">Journaux des nœuds fusionnés sur CLOCK_MONOTONIC (commune à tous les processus). t = 0 : envoi du premier événement. Cliquer une ligne pour aller à l'étape correspondante.</p>`;
+  const cour = $("#chronologie tr.courant"), boite = $("#chronologie");
+  if (cour) boite.scrollTop = Math.max(0, cour.offsetTop - boite.clientHeight / 2);   /* sans faire defiler la page */
+}
+
+function dessinerTaches(ex) {
+  if (!ex.taches.length) { $("#taches").innerHTML = '<p class="petit">Pas de bilan des tâches.</p>'; return; }
+  const ordre = (t) => -(parseInt(t["Prio"], 10) || 0);
+  const rows = ex.taches.slice().sort((a, b) => ordre(a) - ordre(b)).map((t) => {
+    const r = parseFloat(t["R max (ms)"]), d = parseFloat(t["D (ms)"]);
+    const dep = parseInt(t["Dépassements"], 10) || 0;
+    return `<tr><td><b>${esc(t["Tâche"])}</b></td><td><span class="badge-noeud ${esc(t["Nœud"])}">${esc(t["Nœud"])}</span></td>
+      <td>${esc(t["Rôle"])}</td><td>${esc(t["Type"])}</td><td class="n">${esc(t["Prio"])}</td>
+      <td class="n">${esc(t["P ou Tmin (ms)"])}</td><td class="n"><b>${esc(t["D (ms)"])}</b></td><td class="n">${esc(t["Activations"])}</td>
+      <td class="n">${esc(t["C max mesuré (ms)"])}</td><td class="n"><b>${esc(t["R max (ms)"])}</b></td>
+      <td>${isNaN(r) ? "—" : barre(r, d)}</td><td class="n">${isNaN(r) ? "—" : fmt(100 * r / d, 1) + " %"}</td>
+      <td class="n ${dep ? "etat-ko" : "etat-ok"}">${dep}</td></tr>`;
+  }).join("");
+  $("#taches").innerHTML = `<table><thead><tr><th>Tâche</th><th>Nœud</th><th>Rôle</th><th>Type</th><th class="n">Prio</th>
+    <th class="n">P ou Tmin</th><th class="n">D (ms)</th><th class="n">Activations</th><th class="n">C max (ms)</th>
+    <th class="n">R max (ms)</th><th>R max face à D</th><th class="n">R / D</th><th class="n">Dépassements</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note-tableau">C = temps CPU d'un job (CLOCK_THREAD_CPUTIME_ID) ; R = temps de réponse, de la libération à la fin du job
+    (CLOCK_MONOTONIC, préemptions comprises). Un dépassement est compté quand R &gt; D. Priorités : bande haute par Deadline Monotonic,
+    bande IA 30–49 (T6, T7 : 40 au repos, la priorité du groupe pendant le traitement), T9 en bande basse.</p>`;
+}
+
+function dessinerGroupes(ex) {
+  const g = ex.groupes;
+  if (!g.length) { $("#groupes").innerHTML = '<p class="petit">Pas de groupe dans cette exécution.</p>'; return; }
+  const cols = ["Vol", "Passagers", "Risque", "Bande IA", "Transport", "Rang bus", "Bus obtenu", "Groupe prêt",
+                "Arrivée porte de départ", "Fermeture", "Correspondance"];
+  $("#groupes").innerHTML = `<table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>
+    ${g.map((r) => `<tr>${cols.map((c) => `<td class="${c === "Correspondance" ? (r[c] === "tenue" ? "etat-ok" : "etat-ko") : ""}">${esc(r[c] ?? "—")}</td>`).join("")}</tr>`).join("")}
+    </tbody></table>
+    <p class="note-tableau">${ex.resume.correspondances ? `Correspondances tenues : <b>${ex.resume.correspondances[0]} / ${ex.resume.correspondances[1]}</b> passagers. ` : ""}${ex.resume.bus ? `Bus libres à la fin : ${ex.resume.bus[0]} / ${ex.resume.bus[1]}.` : ""}</p>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lecteur                                                             */
+/* ------------------------------------------------------------------ */
+const L = { ex: null, etapes: [], k: 0, minuterie: null };
+
+function etatA(k) {
+  const s = etatInitial(L.ex);
+  for (let j = 0; j <= k; j++) { s.change = null; L.etapes[j].effet(s); }
+  return s;
+}
+
+function afficher(k) {
+  if (!L.ex) return;
+  L.k = Math.max(0, Math.min(k, L.etapes.length - 1));
+  const e = L.etapes[L.k];
+  const s = etatA(L.k);
+  const ligne = L.ex.lignes[e.i];
+  $("#num-etape").textContent = L.k;
+  $("#nb-etapes").textContent = L.etapes.length - 1;
+  $("#titre-etape").textContent = e.titre;
+  $("#texte-etape").innerHTML = e.texte;
+  $("#notion-etape").innerHTML = e.notion ? `Notion du cours · ${e.notion}` : "";
+  $("#qui-etape").innerHTML = (e.noeuds || []).map((n) => `<span class="etiq ${n}">${n === "SIM" ? "Simulateur" : "Nœud " + n}</span>`).join("")
+    + (e.tache && /^T\d/.test(e.tache) ? `<span class="etiq tache">${e.tache}</span>` : "");
+  $("#temps-etape").textContent = e.t === null || e.t === undefined ? "" : `t = ${fmt(e.t, 1)} ms`;
+  $("#heure").textContent = e.sc && e.sc !== "--:--:--" ? e.sc : (ligne && ligne.sc !== "--:--:--" ? ligne.sc : (L.ex.scenario.debut || "--:--:--"));
+  $("#barre-progression").style.width = `${100 * L.k / Math.max(1, L.etapes.length - 1)}%`;
+  dessinerCarte(L.ex, s, e);
+  dessinerFlux(e);
+  dessinerVols(s);
+  dessinerDecisions(L.ex, e.fin ? Infinity : (e.t ?? null));
+  dessinerChronologie(L.ex, L.etapes, L.k);
+  $("#btn-prec").disabled = $("#btn-debut").disabled = L.k === 0;
+  $("#btn-suiv").disabled = $("#btn-fin").disabled = L.k === L.etapes.length - 1;
+  if (L.k === L.etapes.length - 1) arreterLecture();
+}
+
+function lecture() {
+  if (L.minuterie) return arreterLecture();
+  if (L.k >= L.etapes.length - 1) afficher(0);
+  $("#btn-lecture").textContent = "⏸ Pause";
+  const pas = () => {
+    afficher(L.k + 1);
+    if (L.k < L.etapes.length - 1) L.minuterie = setTimeout(pas, +$("#vitesse").value);
+    else arreterLecture();
+  };
+  L.minuterie = setTimeout(pas, 300);
+}
+function arreterLecture() {
+  clearTimeout(L.minuterie); L.minuterie = null;
+  $("#btn-lecture").textContent = "▶ Lecture";
+}
+
+function charger(ex) {
+  arreterLecture();
+  L.ex = ex;
+  L.etapes = construireEtapes(ex);
+  $("#nom-scenario").textContent = ex.scenario.nom;
+  $("#description-scenario").textContent = ex.scenario.description || "";
+  const rt = $("#badge-rt"); rt.textContent = ex.temps_reel ? "SCHED_FIFO · cœur 0" : "SCHED_OTHER (pas root)"; rt.className = `pastille ${ex.temps_reel ? "ok" : "alerte"}`;
+  $("#badge-proc").textContent = ex.processus === "reparti" ? "A, C, D : 3 processus (TCP)" : "A, C, D : 1 processus";
+  const ia = $("#badge-ia"); ia.textContent = ex.ia_coupee ? "IA coupée → repli" : "IA active"; ia.className = `pastille ${ex.ia_coupee ? "alerte" : "ok"}`;
+  const dep = ex.taches.reduce((s, t) => s + (parseInt(t["Dépassements"], 10) || 0), 0);
+  const tenues = ex.decisions.filter((d) => d.tenu).length;
+  $("#verdict").innerHTML = `<span class="${tenues === ex.decisions.length ? "ok" : "ko"}">${tenues}/${ex.decisions.length} décisions dans le budget</span> · <span class="${dep ? "ko" : "ok"}">${dep} deadline manquée</span>`;
+  $("#console").textContent = [...(ex.entete || []), "", ...(ex.ia || [])].join("\n");
+  dessinerTaches(ex);
+  dessinerGroupes(ex);
+  afficher(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Lancement en direct                                                 */
+/* ------------------------------------------------------------------ */
+function ligneDirect(src, texte) {
+  const z = $("#direct-lignes");
+  const d = document.createElement("div");
+  d.innerHTML = `<span class="src ${esc(src)}">${esc(src === "all" ? "A·C·D" : src.toUpperCase())}</span> ${esc(texte)}`;
+  z.appendChild(d);
+  z.scrollTop = z.scrollHeight;
+}
+
+async function lancer() {
+  const nom = $("#choix-scenario").value;
+  $("#btn-lancer").disabled = true;
+  try {
+    await api("/api/lancer", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenario: nom, ia_coupee: $("#opt-ia-coupee").checked, un_processus: $("#opt-un").checked }) });
+  } catch (e) {
+    alert("Lancement impossible : " + e.message);
+    $("#btn-lancer").disabled = false;
+    return;
+  }
+  $("#direct-lignes").innerHTML = "";
+  $("#direct-etat").textContent = "démarrage des nœuds…";
+  $("#voile").hidden = false;
+  const console_ = [];
+  const source = new EventSource("/api/flux?depuis=0");
+  source.onmessage = async (msg) => {
+    const e = JSON.parse(msg.data);
+    if (e.type === "console") { console_.push(e.texte); ligneDirect("console", e.texte); }
+    if (e.type === "journal") {
+      ligneDirect(e.fichier, (e.sc ? `[${e.sc}] ` : "") + (e.tache ? e.tache + "  " : "") + e.texte);
+      if (e.fichier === "injecteur") $("#direct-etat").textContent = "le simulateur rejoue le scénario…";
+    }
+    if (e.type === "fin") {
+      source.close();
+      $("#direct-etat").textContent = "terminé, préparation du rejeu…";
+      try {
+        const ex = await api(`/api/execution?dossier=${encodeURIComponent(e.dossier)}`);
+        ex.entete = [...console_, "", ...(ex.entete || [])];
+        charger(ex);
+        await remplirExecutions();
+      } catch (err) {
+        alert("Exécution illisible : " + err.message);
+      }
+      $("#voile").hidden = true;
+      $("#btn-lancer").disabled = false;
+    }
+  };
+  source.onerror = () => { $("#direct-etat").textContent = "connexion au serveur perdue…"; };
+}
+
+async function remplirExecutions() {
+  const liste = await api("/api/executions");
+  const sel = $("#choix-execution");
+  sel.innerHTML = '<option value="">une exécution passée…</option>' +
+    liste.map((x) => `<option value="${esc(x.dossier)}">${esc(x.scenario)} · ${esc(x.dossier.replace("results/", ""))} · ${esc(x.date)}</option>`).join("");
+}
+
+/* ------------------------------------------------------------------ */
+/* Demarrage                                                           */
+/* ------------------------------------------------------------------ */
+function brancher() {
+  $("#btn-suiv").onclick = () => { arreterLecture(); afficher(L.k + 1); };
+  $("#btn-prec").onclick = () => { arreterLecture(); afficher(L.k - 1); };
+  $("#btn-debut").onclick = () => { arreterLecture(); afficher(0); };
+  $("#btn-fin").onclick = () => { arreterLecture(); afficher(L.etapes.length - 1); };
+  $("#btn-lecture").onclick = lecture;
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("select, input") || !L.ex) return;
+    if (e.key === "ArrowRight") { arreterLecture(); afficher(L.k + 1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { arreterLecture(); afficher(L.k - 1); e.preventDefault(); }
+    if (e.key === " ") { lecture(); e.preventDefault(); }
+  });
+  document.querySelectorAll(".onglet").forEach((b) => b.onclick = () => {
+    document.querySelectorAll(".onglet").forEach((x) => x.classList.toggle("actif", x === b));
+    document.querySelectorAll(".panneau").forEach((p) => p.classList.toggle("actif", p.id === "onglet-" + b.dataset.onglet));
+  });
+  $("#chronologie").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-i]");
+    if (!tr || !L.ex) return;
+    const i = +tr.dataset.i;
+    let k = 0;
+    L.etapes.forEach((s, j) => { if (s.i <= i && !s.fin) k = j; });
+    arreterLecture(); afficher(k);
+  });
+}
+
+async function demarrer() {
+  brancher();
+  ["#btn-prec", "#btn-suiv", "#btn-debut", "#btn-fin"].forEach((s) => { $(s).disabled = true; });
+  if (EXPORT) {
+    $("#commandes").innerHTML = '<span class="pastille">Exécution enregistrée · ' + esc(EXPORT.dossier) + "</span>";
+    charger(EXPORT);
+    return;
+  }
+  try {
+    const [scs, etat] = await Promise.all([api("/api/scenarios"), api("/api/etat")]);
+    $("#choix-scenario").innerHTML = scs.map((s) => `<option value="${esc(s.nom)}" title="${esc(s.description)}">${esc(s.nom)}</option>`).join("");
+    if (!etat.root) {
+      const b = $("#badge-rt"); b.textContent = "serveur sans root : démo en SCHED_OTHER"; b.className = "pastille alerte";
+    }
+    $("#choix-scenario").onchange = async () => {
+      const s = await api(`/api/scenario?nom=${encodeURIComponent($("#choix-scenario").value)}`);
+      $("#nom-scenario").textContent = s.nom;
+      $("#description-scenario").textContent = s.description;
+      $("#opt-ia-coupee").checked = s.nom === "ia_coupee";
+    };
+    $("#choix-scenario").onchange();
+    $("#btn-lancer").onclick = lancer;
+    $("#choix-execution").onchange = async (e) => {
+      if (!e.target.value) return;
+      charger(await api(`/api/execution?dossier=${encodeURIComponent(e.target.value)}`));
+    };
+    await remplirExecutions();
+  } catch (e) {
+    $("#titre-etape").textContent = "Serveur injoignable";
+    $("#texte-etape").innerHTML = `<p>Lancer le serveur sous WSL : <code>sudo make ui</code>, puis recharger cette page.</p><p class="petit">${esc(e.message)}</p>`;
+  }
+}
+
+demarrer();
+</script>
+</body>
+</html>
