@@ -3,210 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Smart Airport · démonstration</title>
-<style>:root {
-  --encre: #1f2328; --douce: #59636e; --trait: #d8dee4; --fond: #f6f8fa; --page: #eef1f4;
-  --bleu: #257de0; --orange: #f47230; --aqua: #00a383; --jaune: #d99500; --gris: #8c959f;
-  --rouge: #d1242f; --vert: #1a7f37;
-  --A: var(--bleu); --B: var(--jaune); --C: var(--orange); --D: var(--aqua); --SIM: var(--gris);
+<title>AI Smart Airport, démonstration</title>
+<style>/* AI Smart Airport : signalétique d'aéroport.
+   Bleu nuit et jaune balisage des panneaux, police DIN (Bahnschrift, livrée avec Windows),
+   plan dessiné comme une carte d'aérodrome. */
+:root {
+  --nuit: #13294b;          /* panneaux de localisation, barre du haut */
+  --nuit-2: #0e1f3a;        /* console */
+  --balise: #ffc20e;        /* jaune balisage : ce qui est courant, les chemins */
+  --balise-pale: #fff3c4;
+  --encre: #1b2a41;
+  --douce: #5b6b7f;
+  --trait: #d6dde0;
+  --papier: #eef2f0;        /* fond de carte aéronautique */
+  --blanc: #ffffff;
+  --ok: #1b7f4c;  --ok-pale: #e6f3ec;
+  --ko: #c62839;  --ko-pale: #fbe9eb;
+  --A: #2364d2;   --A-pale: #e6eefb;   /* vols, portes */
+  --B: #b4237f;   --B-pale: #f8e8f2;   /* IA : magenta des cartes aéronautiques */
+  --C: #d4581a;   --C-pale: #fcede4;   /* décision */
+  --D: #0f8a78;   --D-pale: #e2f3f0;   /* passagers */
+  --SIM: #6e7b8b; --SIM-pale: #eef0f3;
+  --din: Bahnschrift, "DIN Alternate", "D-DIN", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --din-etroit: "Bahnschrift SemiCondensed", Bahnschrift, "Roboto Condensed", "Arial Narrow", sans-serif;
+  --mono: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --rayon: 6px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--encre);
-       background: var(--page); font-size: 14px; line-height: 1.45; }
-h1 { font-size: 20px; margin: 0; }
-h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--douce); }
-h3 { font-size: 20px; margin: 6px 0 8px; line-height: 1.25; }
+body { font-family: var(--din); color: var(--encre); background: var(--papier); font-size: 15px; line-height: 1.5;
+       font-variant-numeric: tabular-nums; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h2 { font-size: 17px; line-height: 1.3; color: var(--nuit); }
 b { font-weight: 600; }
-.petit { font-size: 12px; color: var(--douce); }
+code { font-family: var(--mono); font-size: .86em; background: var(--SIM-pale); padding: 0 4px; border-radius: 3px; }
+:focus-visible { outline: 3px solid var(--balise); outline-offset: 2px; }
 
-/* ---------- barre du haut ---------- */
-.barre { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-         padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--trait); }
-.titre { display: flex; align-items: center; gap: 12px; }
-.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--bleu); color: #fff;
-        display: grid; place-items: center; font-size: 22px; }
-.sous-titre { color: var(--douce); font-size: 13px; }
-.commandes { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.champ { display: flex; flex-direction: column; font-size: 11px; color: var(--douce); gap: 2px; }
-.champ.compact { flex-direction: row; align-items: center; gap: 6px; font-size: 12px; margin-left: auto; }
-.case { display: flex; align-items: center; gap: 5px; font-size: 13px; padding-bottom: 7px; cursor: pointer; }
-select { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--trait); border-radius: 6px;
-         background: #fff; color: var(--encre); max-width: 260px; }
-.bouton { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--trait);
-          background: #fff; color: var(--encre); cursor: pointer; white-space: nowrap; }
-.bouton:hover:not(:disabled) { background: var(--fond); }
-.bouton.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; font-weight: 600; }
-.bouton.principal:hover:not(:disabled) { background: #1a68c4; }
-.bouton:disabled { opacity: .45; cursor: not-allowed; }
-.bouton:focus-visible, select:focus-visible, .onglet:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+/* ---------- barre du haut : un panneau de localisation ---------- */
+.tour { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px;
+        padding: 10px 24px; background: var(--nuit); color: #fff; }
+.marque { display: flex; align-items: center; gap: 14px; }
+.logo { width: 42px; height: 42px; border-radius: 4px; background: var(--balise); color: var(--nuit);
+        display: grid; place-items: center; font-size: 24px; flex: none; }
+h1 { font-size: 22px; letter-spacing: .01em; line-height: 1.15; }
+.sous-titre { font-size: 14px; color: #c3cee0; }
+.sous-titre b { color: var(--balise); font-weight: 600; }
+.statut { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; justify-content: center; }
+.horloge { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.horloge span { font-size: 12px; color: #c3cee0; margin-bottom: 4px; }
+.horloge b { font-size: 34px; font-weight: 600; color: var(--balise); letter-spacing: .02em; }
 
-.bandeau { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 20px;
-           background: #fff; border-bottom: 1px solid var(--trait); font-size: 13px; }
-.pastille { padding: 2px 10px; border-radius: 999px; background: var(--fond); border: 1px solid var(--trait);
-            font-size: 12px; white-space: nowrap; }
-.pastille.ok { background: #dafbe1; border-color: #aceebb; color: var(--vert); }
-.pastille.alerte { background: #fff1e5; border-color: #ffd8b5; color: #9a4b00; }
-.description { color: var(--douce); flex: 1; min-width: 200px; }
-.verdict { font-weight: 600; }
-.verdict .ok { color: var(--vert); }
-.verdict .ko { color: var(--rouge); }
+.pastille { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px;
+            font-family: var(--din-etroit); font-size: 13.5px; white-space: nowrap;
+            border: 1px solid var(--trait); background: var(--blanc); color: var(--encre); }
+.pastille::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--SIM); flex: none; }
+.pastille.ok::before { background: var(--ok); }
+.pastille.alerte::before { background: var(--C); }
+.tour .pastille { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .28); }
+.tour .pastille.ok::before { background: #5fd394; }
+.tour .pastille.alerte::before { background: #ff9d5c; }
+.verdict { font-family: var(--din-etroit); font-size: 14px; margin-left: 6px; }
+.verdict span + span { margin-left: 10px; }
+.verdict .ok { color: #7fe0a8; }
+.verdict .ko { color: #ff9aa4; }
+
+/* ---------- pupitre du présentateur ---------- */
+.pupitre { padding: 12px 24px 4px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 28px; }
+.commandes { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.separe { width: 1px; align-self: stretch; background: var(--trait); margin: 0 4px; }
+.description { margin: 0; flex: 1 1 100%; max-width: 120ch; font-size: 14px; color: var(--douce); }
+.champ { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--douce); }
+.champ.compact { flex-direction: row; align-items: center; gap: 8px; }
+.case { display: flex; align-items: center; gap: 6px; font-size: 14px; padding-bottom: 8px; cursor: pointer; }
+.case input { width: 16px; height: 16px; accent-color: var(--nuit); margin: 0; }
+select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #b9c3c9; border-radius: 4px;
+         background: var(--blanc); color: var(--encre); max-width: 300px; cursor: pointer; }
+.bouton { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 4px; cursor: pointer;
+          border: 1px solid #b9c3c9; background: var(--blanc); color: var(--nuit); white-space: nowrap; line-height: 1.3; }
+.bouton:hover:not(:disabled) { background: var(--SIM-pale); }
+.bouton.principal { background: var(--nuit); border-color: var(--nuit); color: #fff; }
+.bouton.principal:hover:not(:disabled) { background: #1d3a68; }
+.bouton.icone { min-width: 38px; padding-inline: 8px; }
+.bouton:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ---------- grille ---------- */
-.grille { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); gap: 14px; padding: 14px 20px 0; }
-.colonne { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.deux { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
-.carte { background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-.entete-carte { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.horloge b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.grille { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(400px, 1fr); gap: 16px; padding: 14px 24px 0; align-items: start; }
+.colonne { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.carte { background: var(--blanc); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 14px 16px; min-width: 0; }
+.carte > h2 { margin-bottom: 10px; }
+.entete-carte { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 svg { width: 100%; height: auto; display: block; }
-@media (max-width: 1100px) { .grille, .deux { grid-template-columns: 1fr; } }
+/* une colonne : l'étape suit le plan, pour raconter en regardant la carte */
+@media (max-width: 1180px) {
+  .grille { grid-template-columns: minmax(0, 1fr); }
+  .colonne { display: contents; }
+  .plan { order: 1; } .etape { order: 2; } .deux { order: 3; } .decisions-carte { order: 4; }
+}
+@media (max-width: 860px) {
+  .deux { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .tour { flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; position: static; }
+  .statut { order: 3; justify-content: flex-start; flex-basis: 100%; }
+  .horloge b { font-size: 26px; }
+  .pupitre, .grille { padding-inline: 14px; }
+  .separe { display: none; }
+  .onglets-carte { margin-inline: 14px; }
+}
 
-/* ---------- carte de l'aeroport ---------- */
-.arete { stroke: #c4ccd5; stroke-width: 2; }
-.arete-texte { font-size: 11px; fill: var(--gris); }
-.porte rect { stroke-width: 2; rx: 8; transition: fill .35s, stroke .35s; }
-.porte.libre rect { fill: #e6f7f2; stroke: var(--aqua); }
-.porte.reservee rect { fill: #e3efff; stroke: var(--bleu); }
-.porte.hs rect { fill: #ffebe9; stroke: var(--rouge); stroke-dasharray: 5 3; }
-.porte.depart rect { fill: #f3f4f6; stroke: var(--gris); stroke-dasharray: 4 3; }
-.porte .nom { font-size: 15px; font-weight: 700; fill: var(--encre); text-anchor: middle; }
-.porte .info { font-size: 11.5px; fill: var(--douce); text-anchor: middle; }
-.porte.hs .info { fill: var(--rouge); font-weight: 600; }
-.porte.reservee .info { fill: #134e9c; font-weight: 600; }
-.porte.change rect { animation: pulse 1.2s ease-out 2; }
-@keyframes pulse { 0% { stroke-width: 2; } 40% { stroke-width: 7; } 100% { stroke-width: 2; } }
-.carrefour circle { fill: #fff; stroke: var(--gris); stroke-width: 2; }
-.carrefour text { font-size: 12px; font-weight: 700; text-anchor: middle; fill: var(--douce); }
-.securite rect.fond { fill: #fff8e6; stroke: var(--jaune); stroke-width: 2; rx: 8; }
-.securite text { text-anchor: middle; }
-.securite .nom { font-size: 13px; font-weight: 700; }
-.securite .info { font-size: 11.5px; fill: var(--douce); }
-.securite rect.jauge-fond { fill: #f1e2b8; rx: 3; }
-.securite rect.jauge { fill: var(--jaune); rx: 3; transition: width .5s; }
-.chemin { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round;
-          stroke-dasharray: 12 8; animation: defile 1s linear infinite; opacity: .9; }
-.chemin.tenu { stroke: var(--orange); }
-@keyframes defile { to { stroke-dashoffset: -20; } }
-.etiquette-chemin rect { fill: var(--orange); rx: 5; }
-.etiquette-chemin text { fill: #fff; font-size: 12px; font-weight: 600; }
-.legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--douce); margin-top: 6px; }
-.pt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; border: 2px solid; }
-.pt.libre { background: #e6f7f2; border-color: var(--aqua); }
-.pt.reservee { background: #e3efff; border-color: var(--bleu); }
-.pt.hs { background: #ffebe9; border-color: var(--rouge); }
-.pt.depart { background: #f3f4f6; border-color: var(--gris); border-style: dashed; }
-.trait-chemin { display: inline-block; width: 22px; height: 0; border-top: 4px dashed var(--orange); vertical-align: 3px; }
+/* ---------- plan : carte d'aérodrome ---------- */
+.plan { background-color: #f7f9f6;
+        background-image: linear-gradient(#e4eae5 1px, transparent 1px), linear-gradient(90deg, #e4eae5 1px, transparent 1px);
+        background-size: 40px 40px; background-position: -1px -1px; }
+.plan .entete-carte { margin-bottom: 4px; }
+.legende { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--din-etroit); font-size: 13px; color: var(--douce); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.pt { display: inline-block; width: 14px; height: 12px; border-radius: 2px; border: 2px solid; }
+.pt.libre { background: var(--ok-pale); border-color: var(--ok); }
+.pt.reservee { background: var(--A-pale); border-color: var(--A); }
+.pt.hs { background: repeating-linear-gradient(135deg, var(--ko-pale) 0 3px, #f3c2c8 3px 5px); border-color: var(--ko); }
+.pt.depart { background: var(--blanc); border-color: var(--SIM); border-style: dashed; }
+.trait-chemin { display: inline-block; width: 26px; height: 6px; border-radius: 3px; background: var(--balise); box-shadow: 0 0 0 1.5px var(--nuit); }
 
-/* ---------- flux des messages ---------- */
-.noeud rect { rx: 10; stroke-width: 2; fill: #fff; }
-.noeud .lettre { font-size: 20px; font-weight: 800; text-anchor: middle; }
-.noeud .role { font-size: 11px; fill: var(--douce); text-anchor: middle; }
+.voie { stroke: #d9dfdb; stroke-width: 12; stroke-linecap: round; }
+.voie-axe { stroke: #b4bdb7; stroke-width: 1.2; stroke-dasharray: 6 6; }
+.arete-texte { font-family: var(--din-etroit); font-size: 12px; fill: #7d8a96; paint-order: stroke; stroke: #f7f9f6; stroke-width: 4px; }
+.porte .plaque { fill: var(--nuit); }
+.porte .nom { font-size: 15px; font-weight: 600; fill: var(--balise); text-anchor: middle; letter-spacing: .03em; }
+.porte .corps { stroke-width: 2; transition: fill .35s, stroke .35s; }
+.porte .info { font-family: var(--din-etroit); font-size: 13px; fill: var(--douce); text-anchor: middle; }
+.porte.libre .corps { fill: var(--ok-pale); stroke: var(--ok); }
+.porte.libre .info { fill: var(--ok); }
+.porte.reservee .corps { fill: var(--A-pale); stroke: var(--A); }
+.porte.reservee .info { fill: #153f8a; font-weight: 600; }
+.porte.hs .corps { fill: url(#hachures); stroke: var(--ko); }
+.porte.hs .info { fill: var(--ko); font-weight: 600; }
+.porte.hs .plaque { fill: #5a1620; }
+.porte.depart .corps { fill: var(--blanc); stroke: var(--SIM); stroke-dasharray: 5 4; }
+.porte.depart .plaque { fill: #4d5a6b; }
+.porte.depart .nom { fill: #fff; }
+.porte.change .corps { animation: signal 1.2s ease-out 2; }
+@keyframes signal { 0%, 100% { stroke-width: 2; } 40% { stroke-width: 7; } }
+.carrefour circle { fill: var(--blanc); stroke: var(--nuit); stroke-width: 2; }
+.carrefour text { font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--nuit); }
+.securite .fond { fill: var(--blanc); stroke: var(--nuit); stroke-width: 2; }
+.securite .plaque { fill: var(--nuit); }
+.securite .nom { font-size: 14px; font-weight: 600; fill: var(--balise); text-anchor: middle; }
+.securite .info { font-family: var(--din-etroit); font-size: 13px; fill: var(--encre); text-anchor: middle; }
+.securite .jauge-fond { fill: #e2e7ea; }
+.securite .jauge { fill: var(--C); transition: width .5s; }
+.chemin-gaine { fill: none; stroke: var(--nuit); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.chemin { fill: none; stroke: var(--balise); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+          stroke-dasharray: 14 8; animation: roule 1s linear infinite; }
+@keyframes roule { to { stroke-dashoffset: -22; } }
+.chemin.estompe, .chemin-gaine.estompe { opacity: .22; animation: none; }
+.etiquette-chemin rect { fill: var(--balise); stroke: var(--nuit); stroke-width: 1.5; }
+.etiquette-chemin text { fill: var(--nuit); font-family: var(--din-etroit); font-size: 13.5px; font-weight: 600; }
+.etiquette-chemin.estompe { opacity: .5; }
+
+/* ---------- étape : ce que l'on raconte au jury ---------- */
+.etape { border-top: 6px solid var(--balise); padding-top: 12px; }
+.entete-etape { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.num-etape { display: inline-block; background: var(--nuit); color: #fff; border-radius: 3px; padding: 2px 9px; font-size: 14px; }
+.num-etape b { color: var(--balise); }
+.temps { color: var(--douce); font-size: 14px; }
+.qui { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; min-height: 4px; }
+.etiq { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 3px; color: #fff; }
+.etiq.A { background: var(--A); } .etiq.B { background: var(--B); } .etiq.C { background: var(--C); }
+.etiq.D { background: var(--D); } .etiq.SIM { background: var(--SIM); } .etiq.tache { background: var(--nuit); }
+.etape h3 { font-size: 27px; line-height: 1.15; margin: 8px 0 10px; color: var(--nuit); }
+.etape .texte { font-size: 16px; line-height: 1.55; min-height: 120px; max-width: 64ch; }
+.etape .texte p { margin: 0 0 8px; }
+.etape .texte .chiffre { font-weight: 600; }
+.notion { margin-top: 10px; padding: 9px 12px; background: #edf1f7; border-left: 3px solid var(--nuit);
+          border-radius: 0 4px 4px 0; font-size: 14.5px; line-height: 1.5; max-width: 70ch; }
+.notion:empty { display: none; }
+.notion .titre-notion { display: block; font-weight: 600; color: var(--nuit); margin-bottom: 2px; }
+.notion b { color: var(--nuit); }
+.lecteur { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 16px; }
+.boutons { display: flex; gap: 6px; }
+.sans-execution .statut, .sans-execution .entete-etape, .sans-execution .lecteur, .sans-execution .frise, .sans-execution .qui { display: none; }
+.frise { display: flex; gap: 2px; margin-top: 12px; height: 26px; align-items: stretch; }
+.frise button { flex: 1 1 0; min-width: 3px; padding: 0; border: none; border-radius: 2px; cursor: pointer;
+                background: var(--SIM); opacity: .3; transition: opacity .2s; }
+.frise button.fait { opacity: .85; }
+.frise button.courant { opacity: 1; background: var(--balise) !important; box-shadow: inset 0 0 0 2px var(--nuit); flex-grow: 2.2; }
+.frise button:hover { opacity: 1; }
+.frise .A { background: var(--A); } .frise .B { background: var(--B); } .frise .C { background: var(--C); }
+.frise .D { background: var(--D); } .frise .SIM { background: var(--SIM); } .frise .fin { background: var(--nuit); }
+
+/* ---------- messages ---------- */
+.noeud rect { rx: 5; stroke-width: 2; fill: var(--blanc); }
+.noeud .lettre { font-size: 21px; font-weight: 600; text-anchor: middle; }
+.noeud .role { font-family: var(--din-etroit); font-size: 12px; fill: var(--douce); text-anchor: middle; }
 .noeud.actif rect { stroke-width: 4; }
-.fleche { stroke: #d0d7de; stroke-width: 2; fill: none; }
+.fleche { stroke: #cbd3d8; stroke-width: 2; fill: none; }
 .fleche.active { stroke-width: 3.5; }
-.fleche.repli { stroke: var(--rouge) !important; stroke-dasharray: 6 4; }
-.msg-texte { font-size: 11.5px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.fleche.repli { stroke: var(--ko) !important; stroke-dasharray: 6 4; }
+.msg-texte { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; text-anchor: middle;
+             paint-order: stroke; stroke: #fff; stroke-width: 5px; }
 
 /* ---------- vols ---------- */
-.vol { border: 1px solid var(--trait); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; transition: border-color .3s, box-shadow .3s; }
-.vol.touche { border-color: var(--orange); box-shadow: 0 0 0 2px #ffe3d1; }
+.vol { border: 1px solid var(--trait); border-radius: 4px; padding: 9px 12px; margin-bottom: 8px; transition: border-color .3s, box-shadow .3s; }
+.vol:last-child { margin-bottom: 0; }
+.vol.touche { border-color: var(--nuit); box-shadow: inset 4px 0 0 var(--balise); }
 .vol .ligne1 { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-.vol .code { font-size: 16px; font-weight: 700; }
-.vol .grille-vol { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; font-size: 12.5px; margin-top: 4px; }
-.vol .grille-vol span:nth-child(odd) { color: var(--douce); }
-.risque { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
-.risque .rail { position: relative; flex: 1; height: 8px; background: var(--fond); border-radius: 4px; border: 1px solid var(--trait); }
-.risque .valeur { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--orange); transition: width .5s; }
-.risque .seuil { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--encre); }
-.etat-ok { color: var(--vert); font-weight: 600; }
-.etat-ko { color: var(--rouge); font-weight: 600; }
-.retard { color: var(--rouge); font-weight: 600; }
-
-/* ---------- etape ---------- */
-.etape { border-top: 4px solid var(--bleu); }
-.etape .qui { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-.etiq { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 4px; color: #fff; }
-.etiq.A { background: var(--A); } .etiq.B { background: var(--B); } .etiq.C { background: var(--C); }
-.etiq.D { background: var(--D); } .etiq.SIM { background: var(--SIM); } .etiq.tache { background: var(--encre); }
-.etape .texte { font-size: 15px; min-height: 96px; }
-.etape .texte p { margin: 0 0 6px; }
-.etape .texte .chiffre { font-weight: 700; font-variant-numeric: tabular-nums; }
-.notion { margin-top: 8px; padding: 8px 10px; background: #f0f6ff; border-left: 4px solid var(--bleu);
-          border-radius: 4px; font-size: 13px; }
-.notion:empty { display: none; }
-.notion b { color: #134e9c; }
-.temps { font-variant-numeric: tabular-nums; color: var(--douce); font-size: 13px; }
-.lecteur { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-.progression { height: 4px; background: var(--fond); border-radius: 2px; margin-top: 10px; overflow: hidden; }
-.progression div { height: 100%; width: 0; background: var(--bleu); transition: width .3s; }
+.vol .code { font-size: 19px; font-weight: 600; color: var(--nuit); letter-spacing: .02em; }
+.drapeau { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; padding: 0 7px; border-radius: 3px; }
+.drapeau.prioritaire { background: var(--balise); color: var(--nuit); }
+.drapeau.normal { color: var(--douce); border: 1px solid var(--trait); }
+.vol .grille-vol { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-family: var(--din-etroit); font-size: 14px; margin-top: 5px; }
+.vol .grille-vol > span:nth-child(odd) { color: var(--douce); }
+.risque { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-family: var(--din-etroit); font-size: 14px; }
+.risque .rail { position: relative; flex: 1; height: 8px; background: var(--SIM-pale); border-radius: 4px; }
+.risque .valeur { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--B); transition: width .5s; }
+.risque .seuil { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--nuit); }
+.etat-ok { color: var(--ok); font-weight: 600; }
+.etat-ko { color: var(--ko); font-weight: 600; }
+.retard { color: var(--ko); font-weight: 600; }
+.petit { font-size: 13px; color: var(--douce); }
+.vide { color: var(--douce); font-size: 14px; margin: 4px 0; }
 
 /* ---------- tableaux ---------- */
-.table-defile { overflow: auto; max-height: 300px; }
-.table-defile.haute { max-height: 340px; }
-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-th, td { border-bottom: 1px solid var(--trait); padding: 5px 7px; text-align: left; vertical-align: top; }
-th { background: var(--fond); font-weight: 600; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-tr.futur td { color: #b1bac4; }
-tr.courant td { background: #fff6d6; }
+.table-defile { overflow: auto; max-height: 320px; }
+.table-defile.haute { max-height: 360px; }
+table { border-collapse: collapse; width: 100%; font-family: var(--din-etroit); font-size: 14px; }
+th, td { border-bottom: 1px solid #e3e8ea; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #f0f3f5; color: var(--nuit); font-weight: 600; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.futur td { color: #a9b3bd; }
+tr.futur .badge-noeud { opacity: .45; }
+tr.courant td { background: var(--balise-pale); }
+tr.courant td:first-child { box-shadow: inset 4px 0 0 var(--balise); }
 tr.cliquable { cursor: pointer; }
-tr.cliquable:hover td { background: var(--fond); }
-.barre-budget { position: relative; height: 10px; min-width: 90px; background: var(--fond); border-radius: 3px; border: 1px solid var(--trait); }
-.barre-budget i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--vert); border-radius: 3px; }
-.barre-budget i.haut { background: var(--jaune); }
-.barre-budget i.ko { background: var(--rouge); }
-.badge-noeud { display: inline-block; min-width: 30px; text-align: center; font-weight: 700; font-size: 11px;
-               color: #fff; border-radius: 3px; padding: 0 4px; }
+tr.cliquable:hover td { background: #f3f6f8; }
+tr.cliquable.courant:hover td { background: var(--balise-pale); }
+.barre-budget { position: relative; height: 10px; min-width: 90px; background: var(--SIM-pale); border-radius: 2px; margin-top: 4px; }
+.barre-budget i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); border-radius: 2px; }
+.barre-budget i.haut { background: #c98a00; }
+.barre-budget i.ko { background: var(--ko); }
+.badge-noeud { display: inline-block; min-width: 32px; text-align: center; font-weight: 600; font-size: 12.5px;
+               color: #fff; border-radius: 3px; padding: 0 5px; }
 .badge-noeud.A { background: var(--A); } .badge-noeud.B { background: var(--B); } .badge-noeud.C { background: var(--C); }
 .badge-noeud.D { background: var(--D); } .badge-noeud.SIM { background: var(--SIM); }
-.source-ia { color: var(--vert); font-weight: 600; }
-.source-repli { color: var(--rouge); font-weight: 600; }
+.source-ia { color: var(--B); font-weight: 600; }
+.source-repli { color: var(--ko); font-weight: 600; }
+.note-tableau { font-size: 13.5px; color: var(--douce); margin: 8px 2px 0; max-width: 110ch; }
 
 /* ---------- onglets ---------- */
-.onglets-carte { margin: 14px 20px; }
-.onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--trait); margin-bottom: 8px; }
-.onglet { font: inherit; font-size: 13px; padding: 7px 12px; border: none; background: none; cursor: pointer;
-          color: var(--douce); border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.onglet.actif { color: var(--encre); font-weight: 600; border-bottom-color: var(--bleu); }
+.onglets-carte { margin: 16px 24px; }
+.onglets { display: flex; gap: 2px; border-bottom: 1px solid var(--trait); margin: -4px 0 10px; overflow-x: auto; }
+.onglet { font: inherit; font-size: 15px; padding: 8px 14px; border: none; background: none; cursor: pointer;
+          color: var(--douce); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.onglet:hover { color: var(--nuit); }
+.onglet.actif { color: var(--nuit); font-weight: 600; border-bottom-color: var(--balise); }
 .panneau { display: none; }
 .panneau.actif { display: block; }
-.console { margin: 0; max-height: 340px; overflow: auto; background: #0d1117; color: #d1d9e0; padding: 10px 12px;
-           border-radius: 8px; font-size: 12px; font-family: Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; }
-.note-tableau { font-size: 12px; color: var(--douce); margin: 6px 2px 0; }
+.console { margin: 0; max-height: 360px; overflow: auto; background: var(--nuit-2); color: #d6deea; padding: 12px 14px;
+           border-radius: 4px; font-size: 12.5px; font-family: var(--mono); white-space: pre-wrap; }
 
-/* ---------- execution en direct ---------- */
-.voile { position: fixed; inset: 0; background: rgba(31, 35, 40, .45); display: grid; place-items: center; z-index: 10; }
+/* ---------- exécution en direct ---------- */
+.voile { position: fixed; inset: 0; background: rgba(14, 31, 58, .55); display: grid; place-items: center; z-index: 10; }
 .voile[hidden] { display: none; }
-.direct { width: min(900px, 92vw); max-height: 80vh; display: flex; flex-direction: column; background: #fff;
-          border-radius: 12px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
-.direct-lignes { overflow: auto; flex: 1; min-height: 260px; background: #0d1117; border-radius: 8px; padding: 8px 10px;
-                 font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; color: #d1d9e0; }
-.direct-lignes div { white-space: pre-wrap; padding: 1px 0; animation: entree .3s ease-out; }
-.direct-lignes .src { display: inline-block; min-width: 54px; font-weight: 700; }
-.direct-lignes .src.a { color: #6cb6ff; } .direct-lignes .src.b { color: #f2cc60; } .direct-lignes .src.c { color: #ff9a5a; }
-.direct-lignes .src.d { color: #4cd6b1; } .direct-lignes .src.injecteur { color: #adbac7; } .direct-lignes .src.all { color: #6cb6ff; }
-.direct-lignes .src.console { color: #adbac7; }
-@keyframes entree { from { opacity: 0; transform: translateY(4px); } }
-.point-direct { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--rouge);
-                margin-right: 6px; animation: clignote 1s infinite; vertical-align: 1px; }
+.direct { width: min(920px, 92vw); max-height: 82vh; display: flex; flex-direction: column; background: var(--blanc);
+          border-radius: var(--rayon); padding: 18px 20px; border-top: 6px solid var(--balise); }
+.direct h2 { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+.etat-direct { font-size: 14px; color: var(--douce); }
+.aide { font-size: 14px; color: var(--douce); margin: 6px 0 10px; max-width: 80ch; }
+.direct-lignes { overflow: auto; flex: 1; min-height: 280px; background: var(--nuit-2); border-radius: 4px; padding: 10px 12px;
+                 font-family: var(--mono); font-size: 12.5px; color: #d6deea; }
+.direct-lignes div { white-space: pre-wrap; padding: 1px 0; }
+.direct-lignes .src { display: inline-block; min-width: 58px; font-weight: 700; }
+.direct-lignes .src.a, .direct-lignes .src.all { color: #8db4ff; } .direct-lignes .src.b { color: #f08fcf; }
+.direct-lignes .src.c { color: #ffa36e; } .direct-lignes .src.d { color: #5fd6c0; }
+.direct-lignes .src.injecteur, .direct-lignes .src.console { color: #a9b6c8; }
+.point-direct { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--ko);
+                animation: clignote 1s infinite; }
 @keyframes clignote { 50% { opacity: .2; } }
 
-.pied { text-align: center; font-size: 12px; color: var(--douce); padding: 4px 20px 18px; }
-@media (prefers-reduced-motion: reduce) { .chemin, .point-direct { animation: none; } .porte.change rect { animation: none; } }
-.chemin.estompe { opacity: .28; animation: none; }
-.etiquette-chemin.estompe { opacity: .45; }
+.pied { text-align: center; font-size: 13.5px; color: var(--douce); padding: 0 24px 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chemin, .point-direct, .porte.change .corps { animation: none; }
+  * { transition: none !important; }
+}
 </style>
 </head>
 <body>
-<header class="barre">
-  <div class="titre">
-    <div class="logo">✈</div>
+<header class="tour">
+  <div class="marque">
+    <div class="logo" aria-hidden="true">✈</div>
     <div>
       <h1>AI Smart Airport</h1>
-      <div class="sous-titre">Démonstration temps réel · scénario <b id="nom-scenario">—</b></div>
+      <div class="sous-titre">Démonstration temps réel du scénario <b id="nom-scenario">—</b></div>
     </div>
   </div>
+  <div class="statut" id="bandeau">
+    <span class="pastille" id="badge-rt">—</span>
+    <span class="pastille" id="badge-proc">—</span>
+    <span class="pastille" id="badge-ia">—</span>
+    <span class="verdict" id="verdict"></span>
+  </div>
+  <div class="horloge" title="Heure de l'aéroport à l'étape affichée">
+    <span>Heure de l'aéroport</span>
+    <b id="heure">--:--:--</b>
+  </div>
+</header>
+
+<div class="pupitre">
   <div class="commandes" id="commandes">
     <label class="champ">Scénario
       <select id="choix-scenario"></select>
@@ -214,112 +319,112 @@ tr.cliquable:hover td { background: var(--fond); }
     <label class="case"><input type="checkbox" id="opt-ia-coupee"> IA coupée</label>
     <label class="case"><input type="checkbox" id="opt-un"> Un seul processus</label>
     <button class="bouton principal" id="btn-lancer">▶ Lancer la démo</button>
-    <label class="champ">ou rejouer
-      <select id="choix-execution"><option value="">une exécution passée…</option></select>
+    <span class="separe" aria-hidden="true"></span>
+    <label class="champ">Rejouer une exécution enregistrée
+      <select id="choix-execution"><option value="">Choisir…</option></select>
     </label>
   </div>
-</header>
-
-<div class="bandeau" id="bandeau">
-  <span class="pastille" id="badge-rt">—</span>
-  <span class="pastille" id="badge-proc">—</span>
-  <span class="pastille" id="badge-ia">—</span>
-  <span class="description" id="description-scenario"></span>
-  <span class="verdict" id="verdict"></span>
+  <p class="description" id="description-scenario"></p>
 </div>
 
 <main class="grille">
-  <section class="colonne gauche">
-    <div class="carte">
-      <div class="entete-carte">
-        <h2>L'aéroport</h2>
-        <div class="horloge"><span class="petit">heure de l'aéroport</span> <b id="heure">--:--:--</b></div>
-      </div>
-      <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
+  <div class="colonne">
+  <section class="carte plan" aria-labelledby="t-plan">
+    <div class="entete-carte">
+      <h2 id="t-plan">Plan des portes</h2>
       <div class="legende">
-        <span><i class="pt libre"></i> porte libre</span>
-        <span><i class="pt reservee"></i> porte réservée</span>
-        <span><i class="pt hs"></i> hors service</span>
-        <span><i class="pt depart"></i> porte de départ (correspondance)</span>
-        <span><i class="trait-chemin"></i> chemin du groupe</span>
+        <span><i class="pt libre"></i>libre</span>
+        <span><i class="pt reservee"></i>réservée</span>
+        <span><i class="pt hs"></i>hors service</span>
+        <span><i class="pt depart"></i>porte de départ</span>
+        <span><i class="trait-chemin"></i>chemin d'un groupe</span>
       </div>
     </div>
-    <div class="deux">
-      <div class="carte">
-        <h2>Messages entre les nœuds</h2>
-        <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
-      </div>
-      <div class="carte">
-        <h2>Vols et correspondances</h2>
-        <div id="vols"></div>
-      </div>
-    </div>
+    <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
   </section>
 
-  <section class="colonne droite">
-    <div class="carte etape">
-      <div class="entete-carte">
-        <h2>Étape <span id="num-etape">0</span> / <span id="nb-etapes">0</span></h2>
-        <div class="temps" id="temps-etape"></div>
-      </div>
-      <div class="qui" id="qui-etape"></div>
-      <h3 id="titre-etape">Choisissez un scénario et lancez la démo</h3>
-      <div class="texte" id="texte-etape">
-        La démo lance les quatre nœuds (A, C, D en C/POSIX temps réel, B l'IA en Python), puis le
-        simulateur rejoue le scénario. Ensuite, l'interface rejoue l'exécution étape par étape :
-        chaque décision, avec le temps mesuré et la notion du cours qui l'explique.
-      </div>
-      <div class="notion" id="notion-etape"></div>
-      <div class="lecteur">
-        <button class="bouton" id="btn-debut" title="Début">⏮</button>
-        <button class="bouton" id="btn-prec" title="Étape précédente (←)">◀</button>
-        <button class="bouton principal" id="btn-lecture" title="Lecture / pause (espace)">▶ Lecture</button>
-        <button class="bouton" id="btn-suiv" title="Étape suivante (→)">▶</button>
-        <button class="bouton" id="btn-fin" title="Fin">⏭</button>
-        <label class="champ compact">Vitesse
-          <select id="vitesse">
-            <option value="4500">lente</option>
-            <option value="2800" selected>normale</option>
-            <option value="1300">rapide</option>
-          </select>
-        </label>
-      </div>
-      <div class="progression"><div id="barre-progression"></div></div>
-    </div>
-    <div class="carte">
-      <h2>Décisions : événement → décision</h2>
-      <div id="decisions" class="table-defile"></div>
-    </div>
+  <div class="deux">
+  <section class="carte flux-carte" aria-labelledby="t-flux">
+    <h2 id="t-flux">Messages entre les nœuds</h2>
+    <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
   </section>
+
+  <section class="carte vols-carte" aria-labelledby="t-vols">
+    <h2 id="t-vols">Vols et correspondances</h2>
+    <div id="vols"></div>
+  </section>
+
+  </div>
+  </div>
+
+  <div class="colonne droite">
+  <section class="carte etape" aria-live="polite" aria-labelledby="titre-etape">
+    <div class="entete-etape">
+      <span class="num-etape">Étape <b id="num-etape">0</b> sur <span id="nb-etapes">0</span></span>
+      <span class="temps" id="temps-etape"></span>
+    </div>
+    <div class="qui" id="qui-etape"></div>
+    <h3 id="titre-etape">Choisissez un scénario et lancez la démo</h3>
+    <div class="texte" id="texte-etape">
+      <p>La démo lance les quatre nœuds : A, C et D en C/POSIX temps réel, B (l'IA) en Python. Le
+      simulateur rejoue ensuite le scénario.</p>
+      <p>L'interface rejoue alors l'exécution étape par étape : chaque décision, avec le temps mesuré
+      et la notion du cours qui l'explique.</p>
+    </div>
+    <div class="notion" id="notion-etape"></div>
+    <div class="lecteur">
+      <div class="boutons">
+        <button class="bouton icone" id="btn-debut" title="Première étape (Début)" aria-label="Première étape">⏮</button>
+        <button class="bouton icone" id="btn-prec" title="Étape précédente (←)" aria-label="Étape précédente">◀</button>
+        <button class="bouton principal" id="btn-lecture" title="Lecture ou pause (espace)">▶ Lecture</button>
+        <button class="bouton icone" id="btn-suiv" title="Étape suivante (→)" aria-label="Étape suivante">▶</button>
+        <button class="bouton icone" id="btn-fin" title="Bilan (Fin)" aria-label="Bilan">⏭</button>
+      </div>
+      <label class="champ compact">Vitesse
+        <select id="vitesse">
+          <option value="4500">lente</option>
+          <option value="2800" selected>normale</option>
+          <option value="1300">rapide</option>
+        </select>
+      </label>
+    </div>
+    <div class="frise" id="frise" role="group" aria-label="Toutes les étapes, cliquer pour y aller"></div>
+  </section>
+
+  <section class="carte decisions-carte" aria-labelledby="t-dec">
+    <h2 id="t-dec">Décisions, de l'événement à la porte</h2>
+    <div id="decisions" class="table-defile"></div>
+  </section>
+  </div>
 </main>
 
 <section class="carte onglets-carte">
-  <div class="onglets" role="tablist">
-    <button class="onglet actif" data-onglet="chronologie">Chronologie</button>
-    <button class="onglet" data-onglet="taches">Tâches et deadlines</button>
-    <button class="onglet" data-onglet="groupes">Groupes</button>
-    <button class="onglet" data-onglet="console">Console</button>
+  <div class="onglets" role="tablist" aria-label="Détails de l'exécution">
+    <button class="onglet actif" role="tab" aria-selected="true" aria-controls="onglet-chronologie" data-onglet="chronologie">Chronologie</button>
+    <button class="onglet" role="tab" aria-selected="false" aria-controls="onglet-taches" data-onglet="taches">Tâches et deadlines</button>
+    <button class="onglet" role="tab" aria-selected="false" aria-controls="onglet-groupes" data-onglet="groupes">Groupes</button>
+    <button class="onglet" role="tab" aria-selected="false" aria-controls="onglet-console" data-onglet="console">Console</button>
   </div>
-  <div class="panneau actif" id="onglet-chronologie"><div id="chronologie" class="table-defile haute"></div></div>
-  <div class="panneau" id="onglet-taches"><div id="taches" class="table-defile haute"></div></div>
-  <div class="panneau" id="onglet-groupes"><div id="groupes" class="table-defile haute"></div></div>
-  <div class="panneau" id="onglet-console"><pre id="console" class="console"></pre></div>
+  <div class="panneau actif" role="tabpanel" id="onglet-chronologie"><div id="chronologie" class="table-defile haute"></div></div>
+  <div class="panneau" role="tabpanel" id="onglet-taches"><div id="taches" class="table-defile haute"></div></div>
+  <div class="panneau" role="tabpanel" id="onglet-groupes"><div id="groupes" class="table-defile haute"></div></div>
+  <div class="panneau" role="tabpanel" id="onglet-console"><pre id="console" class="console"></pre></div>
 </section>
 
 <div class="voile" id="voile" hidden>
-  <div class="direct">
+  <div class="direct" role="dialog" aria-modal="true" aria-labelledby="t-direct">
     <div class="entete-carte">
-      <h2><span class="point-direct"></span> Exécution en cours</h2>
-      <span class="petit" id="direct-etat">démarrage des nœuds…</span>
+      <h2 id="t-direct"><span class="point-direct"></span>Exécution en cours</h2>
+      <span class="etat-direct" id="direct-etat">Démarrage des nœuds…</span>
     </div>
-    <p class="petit">Les journaux arrivent en direct (la tâche T9 de chaque nœud les vide toutes les
-      secondes). À la fin, l'exécution est rejouée étape par étape.</p>
+    <p class="aide">Les journaux arrivent en direct : la tâche T9 de chaque nœud les vide toutes les
+      secondes. À la fin, l'exécution est rejouée étape par étape.</p>
     <div id="direct-lignes" class="direct-lignes"></div>
   </div>
 </div>
 
-<footer class="pied">INSAT · Systèmes Temps Réel · RT4/2 · Sadok Amin Ben Yahia, Mohamed Yassine Turki,
-  Mariem Kammoun, Omar Babbou</footer>
+<footer class="pied">INSAT, Systèmes Temps Réel, RT4/2. Sadok Amin Ben Yahia, Mohamed Yassine Turki,
+  Mariem Kammoun, Omar Babbou.</footer>
 
 <script>window.DONNEES_EXPORT = {"dossier": "results/fin/demo_1", "scenario": {"nom": "demo_prof", "description": "Scenario de demonstration : TU701 annonce 25 min de retard, la porte G12 tombe en panne, puis la file de securite monte a 150 personnes.", "debut": "10:00:00", "acceleration": 60, "bus_occupes": "", "donnees": "scenarios/aeroport", "evenements": [{"t": "10:05:00", "type": "FLIGHT_DELAY", "payload": {"vol": "TU701", "retard_min": 25, "passagers": 240, "correspondances": 35}}, {"t": "10:08:00", "type": "GATE_DOWN", "payload": {"porte": "G12", "cause": "passerelle en panne"}}, {"t": "10:10:00", "type": "QUEUE_LEVEL", "payload": {"zone": "S1", "personnes": 150}}]}, "aeroport": {"dossier": "scenarios/aeroport", "vols": [{"vol": "TU701", "arrivee_prevue": "10:20", "porte": "G12", "passagers": "240", "correspondances": "35", "vol_suivant": "TU890", "depart_suivant": "11:15", "porte_depart": "G22"}, {"vol": "TU703", "arrivee_prevue": "10:25", "porte": "G11", "passagers": "200", "correspondances": "28", "vol_suivant": "TU894", "depart_suivant": "11:40", "porte_depart": "G20"}, {"vol": "TU702", "arrivee_prevue": "10:30", "porte": "G10", "passagers": "180", "correspondances": "12", "vol_suivant": "TU892", "depart_suivant": "12:30", "porte_depart": "G24"}], "portes": [{"porte": "G10", "etat": "reservee", "vol": "TU702"}, {"porte": "G11", "etat": "reservee", "vol": "TU703"}, {"porte": "G12", "etat": "reservee", "vol": "TU701"}, {"porte": "G15", "etat": "libre", "vol": ""}, {"porte": "G18", "etat": "libre", "vol": ""}], "zones": [{"zone": "S1", "personnes": "40", "debit_par_min": "10"}], "aretes": [["G10", "G11", 100.0], ["G11", "G12", 100.0], ["G12", "G15", 150.0], ["G15", "G18", 150.0], ["G10", "H", 350.0], ["G12", "H", 250.0], ["G15", "H", 150.0], ["G18", "H", 300.0], ["H", "S1", 100.0], ["S1", "G20", 120.0], ["S1", "G22", 200.0], ["G20", "G22", 100.0], ["G22", "G24", 120.0]]}, "processus": "reparti", "temps_reel": true, "ia_coupee": false, "entete": ["airport : role a (noeud(s) A), 3 vol(s) au programme, IA sans objet, cpu 0, SCHED_FIFO demande, bande IA guidee", "airport : origine du journal 132528351017 ns (CLOCK_MONOTONIC)", "airport : noeud A relie a ses pairs en 181.9 ms", "airport : role c (noeud(s) C), 3 vol(s) au programme, IA 127.0.0.1, cpu 0, SCHED_FIFO demande, bande IA guidee", "airport : origine du journal 132225648828 ns (CLOCK_MONOTONIC)", "airport : noeud C relie a ses pairs en 405.8 ms", "airport : role d (noeud(s) D), 3 vol(s) au programme, IA sans objet, cpu 0, SCHED_FIFO demande, bande IA guidee", "airport : origine du journal 131919709512 ns (CLOCK_MONOTONIC)", "airport : noeud D relie a ses pairs en 802.9 ms"], "lignes": [{"t": -5517.810778, "sc": "--:--:--", "noeud": "D", "tache": "NET", "texte": "liaison avec C etablie"}, {"t": -5516.857462, "sc": "--:--:--", "noeud": "C", "tache": "NET", "texte": "liaison avec D etablie"}, {"t": -5200.890462, "sc": "--:--:--", "noeud": "C", "tache": "NET", "texte": "liaison avec A etablie"}, {"t": -5200.366273, "sc": "--:--:--", "noeud": "A", "tache": "NET", "texte": "liaison avec C etablie"}, {"t": -5192.279462, "sc": "--:--:--", "noeud": "C", "tache": "C", "texte": "connecte au noeud B (127.0.0.1:5001)"}, {"t": -5117.535778, "sc": "--:--:--", "noeud": "D", "tache": "NET", "texte": "liaison avec A etablie"}, {"t": -5116.904273, "sc": "--:--:--", "noeud": "A", "tache": "NET", "texte": "liaison avec D etablie"}, {"t": -5111.826273, "sc": "--:--:--", "noeud": "A", "tache": "T0", "texte": "en attente du simulateur sur le port 5000"}, {"t": -5093.780462, "sc": "--:--:--", "noeud": "C", "tache": "T8", "texte": "attente a la securite : 4.0 min"}, {"t": -5093.775778, "sc": "--:--:--", "noeud": "D", "tache": "T2", "texte": "zone S1 : 40 personnes, attente 4.0 min publiee"}, {"t": -5002.882273, "sc": "--:--:--", "noeud": "A", "tache": "T0", "texte": "simulateur connecte (127.0.0.1:52674)"}, {"t": 0.0, "sc": "10:05:00", "noeud": "SIM", "tache": "INJ", "texte": "envoie evt-0001 FLIGHT_DELAY"}, {"t": 0.394727, "sc": "10:05:00", "noeud": "A", "tache": "T0", "texte": "recu evt-0001 FLIGHT_DELAY (transit 0.364 ms) vol=TU701 retard_min=25 passagers=240 correspondances=35"}, {"t": 8.604538, "sc": "10:05:00", "noeud": "C", "tache": "T8", "texte": "DECISION TU701 (retard) : porte G12, risque 0.849 [IA], PRIORITAIRE, bande IA 46, T8 8.092 ms, bout en bout 8.218 ms"}, {"t": 8.633222, "sc": "10:05:00", "noeud": "D", "tache": "T6", "texte": "TU701 : G12>H>S1>G22, 550 m, 7.9 min de marche + 4.0 min de securite, bande IA 46, demande un bus"}, {"t": 8.639222, "sc": "10:05:00", "noeud": "D", "tache": "T6", "texte": "TU701 attend un bus (bande 46), dernier bus utile a 10:58:10"}, {"t": 8.641222, "sc": "10:05:00", "noeud": "D", "tache": "T6", "texte": "TU701 : bus B1 obtenu a 10:05:00 apres 0.0 min d'attente"}, {"t": 8.659222, "sc": "10:05:00", "noeud": "D", "tache": "T7", "texte": "NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G12, bus B1 vers G22 par G12>H>S1>G22 (7.9 min de marche, 2.0 min de securite), porte de depart vers 10:56:35 : correspondance tenue"}, {"t": 8.661222, "sc": "10:05:00", "noeud": "D", "tache": "T7", "texte": "TU701 : notification 8.297 ms apres l'evenement d'origine"}, {"t": 2999.05156, "sc": "10:08:00", "noeud": "SIM", "tache": "INJ", "texte": "envoie evt-0002 GATE_DOWN"}, {"t": 2999.221727, "sc": "10:08:00", "noeud": "A", "tache": "T0", "texte": "recu evt-0002 GATE_DOWN (transit 0.147 ms) porte=G12 cause=passerelle en panne"}, {"t": 2999.305727, "sc": "10:08:00", "noeud": "A", "tache": "T5", "texte": "ALERTE G12 hors service : retiree des portes attribuables"}, {"t": 2999.307727, "sc": "10:08:00", "noeud": "A", "tache": "T5", "texte": "TU701 perd sa porte G12 : reaffectation demandee a C"}, {"t": 2999.423727, "sc": "10:08:00", "noeud": "A", "tache": "T4", "texte": "[thread 1] porte G15 reservee pour TU701 (la plus proche de G22)"}, {"t": 3007.137538, "sc": "10:08:00", "noeud": "C", "tache": "T8", "texte": "DECISION TU701 (porte_hs) : porte G15, risque 0.835 [IA], PRIORITAIRE, bande IA 46, T8 7.773 ms, bout en bout 7.916 ms"}, {"t": 3007.170222, "sc": "10:08:00", "noeud": "D", "tache": "T6", "texte": "TU701 : G15>H>S1>G22, 450 m, 6.4 min de marche + 4.0 min de securite, bande IA 46"}, {"t": 3007.194222, "sc": "10:08:00", "noeud": "D", "tache": "T7", "texte": "NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:56:15 : correspondance tenue"}, {"t": 3007.197222, "sc": "10:08:00", "noeud": "D", "tache": "T7", "texte": "TU701 : notification 7.999 ms apres l'evenement d'origine"}, {"t": 4999.132945, "sc": "10:10:00", "noeud": "SIM", "tache": "INJ", "texte": "envoie evt-0003 QUEUE_LEVEL"}, {"t": 4999.545727, "sc": "10:10:00", "noeud": "A", "tache": "T0", "texte": "recu evt-0003 QUEUE_LEVEL (transit 0.382 ms) zone=S1 personnes=150"}, {"t": 4999.630727, "sc": "10:10:00", "noeud": "A", "tache": "T0", "texte": "fin de la session 1 du simulateur"}, {"t": 5406.480538, "sc": "10:10:24", "noeud": "C", "tache": "T8", "texte": "attente a la securite : 15.0 min"}, {"t": 5406.576222, "sc": "10:10:24", "noeud": "D", "tache": "T2", "texte": "zone S1 : 150 personnes, attente 15.0 min publiee"}, {"t": 5414.546538, "sc": "10:10:24", "noeud": "C", "tache": "T8", "texte": "DECISION TU701 (file) : porte G15, risque 0.958 [IA], PRIORITAIRE, bande IA 48, T8 8.066 ms, bout en bout 415.013 ms"}, {"t": 5414.643222, "sc": "10:10:24", "noeud": "D", "tache": "T6", "texte": "TU701 : G15>H>S1>G22, 450 m, 6.4 min de marche + 15.0 min de securite, bande IA 48"}, {"t": 5414.665222, "sc": "10:10:24", "noeud": "D", "tache": "T7", "texte": "NOTIFICATION TU701 [PRIORITAIRE] : 35 passagers en correspondance, debarquement porte G15, bus B1 vers G22 par G15>H>S1>G22 (6.4 min de marche, 2.0 min de securite), porte de depart vers 10:56:15 : correspondance tenue"}, {"t": 5414.668222, "sc": "10:10:24", "noeud": "D", "tache": "T7", "texte": "TU701 : notification 415.153 ms apres l'evenement d'origine"}, {"t": 6530.058538, "sc": "10:11:31", "noeud": "C", "tache": "NET", "texte": "liaison avec A perdue"}, {"t": 6530.206222, "sc": "10:11:31", "noeud": "D", "tache": "NET", "texte": "liaison avec A perdue"}, {"t": 6854.999538, "sc": "10:11:51", "noeud": "C", "tache": "C", "texte": "connexion au noeud B fermee"}, {"t": 6855.240222, "sc": "10:11:51", "noeud": "D", "tache": "NET", "texte": "liaison avec C perdue"}], "entrees": {"evt-0001": {"type": "FLIGHT_DELAY", "detail": "vol=TU701 retard_min=25 passagers=240 correspondances=35"}, "evt-0002": {"type": "GATE_DOWN", "detail": "porte=G12 cause=passerelle en panne"}, "evt-0003": {"type": "QUEUE_LEVEL", "detail": "zone=S1 personnes=150"}}, "decisions": [{"t": 8.604538, "t_evt": 0.386538, "sc": "10:05:00", "vol": "TU701", "cause": "retard", "porte": "G12", "risque": "0.849", "source": "IA", "prio": "PRIORITAIRE", "bande": "46", "r_t8": 8.092, "e2e": 8.218, "evt": "evt-0001", "type": "FLIGHT_DELAY", "detail": "vol=TU701 retard_min=25 passagers=240 correspondances=35", "depuis_injection": 8.604538, "notification": 8.297, "budget": 400.0, "tenu": true, "marge_min": 30, "porte_depart": "G22", "attente_ia_ms": 7.964}, {"t": 3007.137538, "t_evt": 2999.221538, "sc": "10:08:00", "vol": "TU701", "cause": "porte_hs", "porte": "G15", "risque": "0.835", "source": "IA", "prio": "PRIORITAIRE", "bande": "46", "r_t8": 7.773, "e2e": 7.916, "evt": "evt-0002", "type": "GATE_DOWN", "detail": "porte=G12 cause=passerelle en panne", "depuis_injection": 8.085978, "notification": 7.999, "budget": 400.0, "tenu": true, "marge_min": 30, "porte_depart": "G22", "attente_ia_ms": 7.566}, {"t": 5414.546538, "t_evt": 4999.533538, "sc": "10:10:24", "vol": "TU701", "cause": "file", "porte": "G15", "risque": "0.958", "source": "IA", "prio": "PRIORITAIRE", "bande": "48", "r_t8": 8.066, "e2e": 415.013, "evt": "evt-0003", "type": "QUEUE_LEVEL", "detail": "zone=S1 personnes=150", "depuis_injection": 415.413593, "notification": 415.153, "budget": 750.0, "tenu": true, "marge_min": 30, "porte_depart": "G22", "attente_ia_ms": 7.949}], "taches": [{"Tâche": "T0", "Nœud": "A", "Rôle": "Acquisition des événements", "Type": "sporadique", "Prio": "85", "P ou Tmin (ms)": "20", "D (ms)": "20", "Activations": "3", "C estimé (ms)": "1.000", "C max mesuré (ms)": "0.027", "C moyen (ms)": "0.024", "R max (ms)": "0.046", "R moyen (ms)": "0.041", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T5", "Nœud": "A", "Rôle": "Alerte critique (porte HS)", "Type": "sporadique", "Prio": "80", "P ou Tmin (ms)": "200", "D (ms)": "50", "Activations": "1", "C estimé (ms)": "2.000", "C max mesuré (ms)": "0.010", "C moyen (ms)": "0.010", "R max (ms)": "0.122", "R moyen (ms)": "0.122", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T1", "Nœud": "A", "Rôle": "Surveillance des vols", "Type": "périodique", "Prio": "75", "P ou Tmin (ms)": "100", "D (ms)": "100", "Activations": "117", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.027", "C moyen (ms)": "0.005", "R max (ms)": "0.480", "R moyen (ms)": "0.162", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T4 (×3)", "Nœud": "A", "Rôle": "Allocation des portes", "Type": "sporadique", "Prio": "74", "P ou Tmin (ms)": "100", "D (ms)": "100", "Activations": "1", "C estimé (ms)": "3.000", "C max mesuré (ms)": "0.013", "C moyen (ms)": "0.013", "R max (ms)": "0.045", "R moyen (ms)": "0.045", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T9", "Nœud": "A", "Rôle": "Vidage du journal", "Type": "périodique", "Prio": "10", "P ou Tmin (ms)": "1000", "D (ms)": "1000", "Activations": "12", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.570", "C moyen (ms)": "0.108", "R max (ms)": "10.583", "R moyen (ms)": "2.015", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T8", "Nœud": "C", "Rôle": "Décision (attente IA comprise)", "Type": "sporadique", "Prio": "70", "P ou Tmin (ms)": "100", "D (ms)": "250", "Activations": "4", "C estimé (ms)": "2.000", "C max mesuré (ms)": "0.165", "C moyen (ms)": "0.116", "R max (ms)": "8.120", "R moyen (ms)": "6.006", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T9", "Nœud": "C", "Rôle": "Vidage du journal", "Type": "périodique", "Prio": "10", "P ou Tmin (ms)": "1000", "D (ms)": "1000", "Activations": "13", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.453", "C moyen (ms)": "0.119", "R max (ms)": "10.241", "R moyen (ms)": "2.275", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T6 (×4)", "Nœud": "D", "Rôle": "Chemin du groupe (bande IA)", "Type": "sporadique", "Prio": "40", "P ou Tmin (ms)": "100", "D (ms)": "300", "Activations": "3", "C estimé (ms)": "10.000", "C max mesuré (ms)": "0.014", "C moyen (ms)": "0.014", "R max (ms)": "0.130", "R moyen (ms)": "0.090", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T2", "Nœud": "D", "Rôle": "Files de sécurité", "Type": "périodique", "Prio": "55", "P ou Tmin (ms)": "500", "D (ms)": "500", "Activations": "24", "C estimé (ms)": "20.000", "C max mesuré (ms)": "0.029", "C moyen (ms)": "0.004", "R max (ms)": "0.612", "R moyen (ms)": "0.218", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T7", "Nœud": "D", "Rôle": "Notification (bande IA)", "Type": "sporadique", "Prio": "40", "P ou Tmin (ms)": "100", "D (ms)": "500", "Activations": "3", "C estimé (ms)": "2.000", "C max mesuré (ms)": "0.008", "C moyen (ms)": "0.008", "R max (ms)": "0.017", "R moyen (ms)": "0.017", "Dépassements": "0", "Retardées par Tmin": "0"}, {"Tâche": "T9", "Nœud": "D", "Rôle": "Vidage du journal", "Type": "périodique", "Prio": "10", "P ou Tmin (ms)": "1000", "D (ms)": "1000", "Activations": "12", "C estimé (ms)": "5.000", "C max mesuré (ms)": "0.601", "C moyen (ms)": "0.116", "R max (ms)": "13.840", "R moyen (ms)": "2.538", "Dépassements": "0", "Retardées par Tmin": "0"}], "groupes": [{"Vol": "TU701", "Passagers": "35", "Risque": "0.958", "Bande IA": "48", "Transport": "bus B1", "Rang bus": "1", "Demande du bus": "10:05:00", "Bus obtenu": "10:05:00", "Groupe prêt": "10:52:45", "Arrivée porte de départ": "10:56:15", "Fermeture": "11:02:00", "Correspondance": "tenue", "Notification": "10:05:00", "Événement → notification (ms)": "8.3"}], "resume": {"portes": ["G10:TU702 G11:TU703 G12:HS G15:TU701 G18:libre"], "correspondances": ["35", "35"], "bus": ["4", "5"]}, "ia": ["B : modele Forêt aléatoire (seuil 0.300), tampon de 16 cases, port 5001", "B : connexion de 127.0.0.1:38070", "B : 127.0.0.1:38070 deconnecte", "B : connexion de 127.0.0.1:38082", "B : C-0001 TU701 risque 0.849 (prioritaire) inference 7.121 ms, attente 0.294 ms", "B : C-0005 TU701 risque 0.835 (prioritaire) inference 6.632 ms, attente 0.343 ms", "B : C-0008 TU701 risque 0.958 (prioritaire) inference 6.295 ms, attente 1.017 ms", "B : 127.0.0.1:38082 deconnecte", "B : 3 prediction(s), 0 erreur(s) dont 0 file pleine ; inference mediane 6.632 ms, 99e centile 7.111 ms, max 7.121 ms"], "codes": "a=0 c=0 d=0"};</script>
 <script>/* AI Smart Airport : rejoue une execution etape par etape (ui/serveur.py fournit les donnees). */
@@ -439,7 +544,7 @@ function construireEtapes(ex) {
   });
 
   const ajouter = (l, idx, e) => {
-    const v = /(TU\d+)/.exec(e.titre || "");
+    const v = /\b(TU\d+)\b/.exec(e.titre || "");
     etapes.push({ i: idx, t: l.t, sc: l.sc, noeuds: [l.noeud], tache: l.tache, vol: v ? v[1] : null, ...e });
   };
   const enAttente = new Map();      /* groupes qui attendent un bus, et leur priorite */
@@ -695,54 +800,66 @@ function dessinerCarte(ex, etat, etape) {
   const departs = {};
   ex.aeroport.vols.forEach((v) => { (departs[v.porte_depart] ||= []).push(`${v.vol_suivant} ${v.depart_suivant}`); });
 
+  const defs = el("defs", {}, svg);
+  const motif = el("pattern", { id: "hachures", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 8, height: 8, fill: "#fbe9eb" }, motif);
+  el("rect", { width: 3, height: 8, fill: "#f2c1c7" }, motif);
+
+  /* voies de circulation : bande claire et axe pointillé, comme sur une carte d'aérodrome */
   const g = el("g", {}, svg);
-  ex.aeroport.aretes.forEach(([a, b, d]) => {
-    if (!pos[a] || !pos[b]) return;
-    el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "arete" }, g);
-    texteSvg(g, (pos[a][0] + pos[b][0]) / 2 + 4, (pos[a][1] + pos[b][1]) / 2 - 4, `${d} m`, "arete-texte");
-  });
+  const aretes = ex.aeroport.aretes.filter(([a, b]) => pos[a] && pos[b]);
+  aretes.forEach(([a, b]) => el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "voie" }, g));
+  aretes.forEach(([a, b]) => el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "voie-axe" }, g));
 
   /* chemins des groupes : celui de l'etape courante en avant, les autres estompes */
   const focus = etape && etape.vol;
   const groupes = Object.entries(etat.groupes).filter(([, gr]) => gr.chemin);
-  groupes.sort(([a], [b]) => (a === focus) - (b === focus));
-  groupes.forEach(([vol, gr]) => {
+  const traces = groupes.slice().sort(([a], [b]) => (a === focus) - (b === focus));
+  traces.forEach(([vol, gr]) => {
     const pts = gr.chemin.filter((n) => pos[n]).map((n) => pos[n].join(",")).join(" ");
-    el("polyline", { points: pts, class: `chemin${focus && vol !== focus ? " estompe" : ""}` }, svg);
+    const estompe = focus && vol !== focus ? " estompe" : "";
+    el("polyline", { points: pts, class: `chemin-gaine${estompe}` }, svg);
+    el("polyline", { points: pts, class: `chemin${estompe}` }, svg);
   });
-  Object.entries(etat.groupes).filter(([, gr]) => gr.chemin).forEach(([vol, gr], k) => {
+  /* distances par-dessus les chemins, pour rester lisibles */
+  aretes.forEach(([a, b, d]) => {
+    texteSvg(svg, (pos[a][0] + pos[b][0]) / 2 + 8, (pos[a][1] + pos[b][1]) / 2 - 8, `${d} m`, "arete-texte");
+  });
+  groupes.forEach(([vol, gr], k) => {
     const eg = el("g", { class: `etiquette-chemin${focus && vol !== focus ? " estompe" : ""}` }, svg);
-    const txt = `${vol} : ${gr.transport || ""}${gr.statut ? " · correspondance " + gr.statut : ""}`;
-    el("rect", { x: 14, y: 300 + k * 26, width: txt.length * 6.7 + 16, height: 21 }, eg);
-    texteSvg(eg, 22, 315 + k * 26, txt, "");
+    const txt = `${vol} ${gr.transport || ""}${gr.statut ? ", correspondance " + gr.statut : ""}`;
+    const r = el("rect", { x: 14, y: 318 + k * 28 - 16, height: 23, rx: 3 }, eg);
+    const t = texteSvg(eg, 24, 318 + k * 28, txt, "");
+    r.setAttribute("width", (t.getComputedTextLength() || txt.length * 6.6) + 20);
   });
 
-  const noms = new Set([...Object.keys(pos)]);
-  for (const n of noms) {
+  for (const n of Object.keys(pos)) {
     const [x, y] = pos[n];
     if (n === "H" || /^H\d*$/.test(n)) {
       const c = el("g", { class: "carrefour" }, svg);
-      el("circle", { cx: x, cy: y, r: 16 }, c); texteSvg(c, x, y + 4, n, "");
+      el("circle", { cx: x, cy: y, r: 17 }, c); texteSvg(c, x, y + 5, n, "");
       continue;
     }
     if (etat.zones[n] || /^S\d+$/.test(n)) {
       const z = etat.zones[n] || { personnes: 0, attente: 0 };
       const s = el("g", { class: "securite" }, svg);
-      el("rect", { x: x - 70, y: y - 34, width: 140, height: 70, class: "fond" }, s);
-      texteSvg(s, x, y - 15, `Sécurité ${n}`, "nom");
-      texteSvg(s, x, y + 2, `${z.personnes} pers. · ${fmt(z.attente, 0)} min`, "info");
-      el("rect", { x: x - 55, y: y + 12, width: 110, height: 8, class: "jauge-fond" }, s);
-      el("rect", { x: x - 55, y: y + 12, width: Math.min(110, z.personnes / 200 * 110), height: 8, class: "jauge" }, s);
+      el("rect", { x: x - 74, y: y - 38, width: 148, height: 78, rx: 4, class: "fond" }, s);
+      el("rect", { x: x - 73, y: y - 37, width: 146, height: 23, rx: 3, class: "plaque" }, s);
+      texteSvg(s, x, y - 20, `Sécurité ${n}`, "nom");
+      texteSvg(s, x, y + 7, `${z.personnes} personnes, ${fmt(z.attente, 0)} min`, "info");
+      el("rect", { x: x - 58, y: y + 18, width: 116, height: 8, rx: 2, class: "jauge-fond" }, s);
+      el("rect", { x: x - 58, y: y + 18, width: Math.min(116, z.personnes / 200 * 116), height: 8, rx: 2, class: "jauge" }, s);
       continue;
     }
     const p = etat.portes[n];
-    let cls = "depart", info = (departs[n] || []).join(" · ") || "";
-    if (p) { cls = p.etat === "hs" ? "hs" : p.etat; info = p.etat === "hs" ? "HORS SERVICE" : (p.vol || "libre"); }
+    let cls = "depart", info = (departs[n] || []).join(", ") || "";
+    if (p) { cls = p.etat === "hs" ? "hs" : p.etat; info = p.etat === "hs" ? "hors service" : (p.vol || "libre"); }
     else if (!departs[n] && !/^G/.test(n)) continue;
     const pg = el("g", { class: `porte ${cls}${etat.change === n ? " change" : ""}` }, svg);
-    el("rect", { x: x - 46, y: y - 25, width: 92, height: 50 }, pg);
-    texteSvg(pg, x, y - 3, n, "nom");
-    texteSvg(pg, x, y + 15, info.length > 16 ? info.slice(0, 15) + "…" : info, "info");
+    el("rect", { x: x - 48, y: y - 27, width: 96, height: 56, rx: 4, class: "corps" }, pg);
+    el("rect", { x: x - 47, y: y - 26, width: 94, height: 22, rx: 3, class: "plaque" }, pg);
+    texteSvg(pg, x, y - 10, n, "nom");
+    texteSvg(pg, x, y + 18, info.length > 16 ? info.slice(0, 15) + "…" : info, "info");
   }
 }
 
@@ -779,7 +896,9 @@ function dessinerFlux(etape) {
   const svg = $("#flux");
   svg.innerHTML = "";
   const defs = el("defs", {}, svg);
-  for (const [n, couleur] of [["gris", "#d0d7de"], ["A", "#257de0"], ["B", "#d99500"], ["C", "#f47230"], ["D", "#00a383"], ["SIM", "#8c959f"], ["rouge", "#d1242f"]]) {
+  const css = getComputedStyle(document.documentElement);
+  const teinte = (v) => css.getPropertyValue(v).trim();
+  for (const [n, couleur] of [["gris", "#cbd3d8"], ["A", teinte("--A")], ["B", teinte("--B")], ["C", teinte("--C")], ["D", teinte("--D")], ["SIM", teinte("--SIM")], ["rouge", teinte("--ko")]]) {
     const m = el("marker", { id: `pointe-${n}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
     el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: couleur }, m);
   }
@@ -805,8 +924,8 @@ function dessinerFlux(etape) {
     const d = cheminFleche(a, b);
     const [lx, ly] = positionEtiquette(a, b);
     const t = texteSvg(svg, lx, ly, mode === "repli" ? "pas de réponse (200 ms)" : nom, "msg-texte");
-    t.setAttribute("fill", mode === "repli" ? "var(--rouge)" : `var(--${a})`);
-    const point = el("circle", { r: 6, fill: mode === "repli" ? "var(--rouge)" : `var(--${a})`, opacity: 0 }, svg);
+    t.setAttribute("fill", mode === "repli" ? "var(--ko)" : `var(--${a})`);
+    const point = el("circle", { r: 6, fill: mode === "repli" ? "var(--ko)" : `var(--${a})`, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
     const anim = el("animateMotion", { dur: "0.9s", begin: `${0.15 + k * 0.7}s`, fill: "freeze", path: d }, point);
     el("set", { attributeName: "opacity", to: 1, begin: `${0.15 + k * 0.7}s` }, point);
     void anim;
@@ -821,17 +940,17 @@ function dessinerVols(etat) {
     const risque = v.risque;
     return `<div class="vol${v.touche ? " touche" : ""}">
       <div class="ligne1"><span class="code">${esc(v.vol)}</span>
-        <span class="petit">${v.prioritaire === null ? "" : v.prioritaire ? '<span class="etat-ko">PRIORITAIRE</span>' : "normal"}</span></div>
+        ${v.prioritaire === null ? "" : v.prioritaire ? '<span class="drapeau prioritaire">groupe prioritaire</span>' : '<span class="drapeau normal">groupe normal</span>'}</div>
       <div class="grille-vol">
         <span>Arrivée</span><span>${esc(v.arrivee_prevue)}${v.retard ? ` → <b>${esc(v.estimee)}</b> <span class="retard">+${v.retard} min</span>` : ""}</span>
         <span>Porte</span><span>${v.porte_actuelle ? `<b>${esc(v.porte_actuelle)}</b>` : '<span class="etat-ko">aucune</span>'}${v.porte_actuelle !== v.porte ? ` <span class="petit">(prévue ${esc(v.porte)})</span>` : ""}</span>
         <span>Correspondance</span><span>${esc(v.correspondances)} passagers → ${esc(v.vol_suivant)} à ${esc(v.depart_suivant)}, porte ${esc(v.porte_depart)}</span>
         ${v.marge != null ? `<span>Marge</span><span><b>${fmt(v.marge, 0)} min</b></span>` : ""}
-        ${g.transport ? `<span>Groupe</span><span>${esc(g.transport)}${g.statut ? ` · <span class="${g.statut === "tenue" ? "etat-ok" : "etat-ko"}">correspondance ${g.statut}</span>` : ""}</span>` : ""}
+        ${g.transport ? `<span>Groupe</span><span>${esc(g.transport)}${g.statut ? `, <span class="${g.statut === "tenue" ? "etat-ok" : "etat-ko"}">correspondance ${g.statut}</span>` : ""}</span>` : ""}
       </div>
       ${v.source ? `<div class="risque"><span>Risque</span>
         <div class="rail"><div class="valeur" style="width:${risque == null ? 0 : risque * 100}%"></div><div class="seuil" style="left:30%" title="seuil 0,30"></div></div>
-        <b>${risque == null ? `<span class="source-repli">repli</span>` : fmt(risque, 2)}</b><span class="petit">bande ${v.bande}</span></div>` : ""}
+        <b>${risque == null ? `<span class="source-repli">repli</span>` : fmt(risque, 2)}</b><span class="petit">priorité ${v.bande}</span></div>` : ""}
     </div>`;
   }).join("");
 }
@@ -843,7 +962,7 @@ function barre(val, max) {
 }
 
 function dessinerDecisions(ex, tCourant) {
-  if (!ex.decisions.length) { $("#decisions").innerHTML = '<p class="petit">Aucune décision dans cette exécution.</p>'; return; }
+  if (!ex.decisions.length) { $("#decisions").innerHTML = '<p class="vide">Aucune décision dans cette exécution.</p>'; return; }
   const lignes = ex.decisions.map((d) => {
     const total = d.depuis_injection ?? d.e2e;
     const futur = tCourant === null || d.t > tCourant + 0.001;
@@ -851,12 +970,11 @@ function dessinerDecisions(ex, tCourant) {
       <td>${esc(d.sc)}</td><td><b>${esc(d.vol)}</b><br><span class="petit">${esc(d.type)}</span></td>
       <td>${esc(d.porte)}</td>
       <td class="n">${d.source === "IA" ? fmt(d.risque, 3) : "—"}<br><span class="${d.source === "IA" ? "source-ia" : "source-repli"}">${d.source === "IA" ? "IA" : "repli"}</span></td>
-      <td class="n"><b>${fmt(total, 1)}</b> ms<br><span class="petit">budget ${d.budget}</span></td>
-      <td>${barre(total, d.budget)}</td>
+      <td class="n"><b>${fmt(total, 1)}</b> ms <span class="petit">/ ${d.budget}</span>${barre(total, d.budget)}</td>
       <td>${d.tenu ? '<span class="etat-ok">✓</span>' : '<span class="etat-ko">✗</span>'}</td></tr>`;
   }).join("");
-  $("#decisions").innerHTML = `<table><thead><tr><th>Heure</th><th>Vol, événement</th><th>Porte</th><th class="n">Risque</th>
-    <th class="n">Év. → décision</th><th>Part du budget</th><th>Tenu</th></tr></thead><tbody>${lignes}</tbody></table>`;
+  $("#decisions").innerHTML = `<table><thead><tr><th>Heure</th><th>Vol</th><th>Porte</th><th class="n">Risque</th>
+    <th class="n" title="De l'événement à la décision, face au budget">Délai (ms)</th><th>Tenu</th></tr></thead><tbody>${lignes}</tbody></table>`;
 }
 
 function dessinerChronologie(ex, etapes, k) {
@@ -874,7 +992,7 @@ function dessinerChronologie(ex, etapes, k) {
 }
 
 function dessinerTaches(ex) {
-  if (!ex.taches.length) { $("#taches").innerHTML = '<p class="petit">Pas de bilan des tâches.</p>'; return; }
+  if (!ex.taches.length) { $("#taches").innerHTML = '<p class="vide">Pas de bilan des tâches : le nœud n\'a pas écrit son résumé.</p>'; return; }
   const ordre = (t) => -(parseInt(t["Prio"], 10) || 0);
   const rows = ex.taches.slice().sort((a, b) => ordre(a) - ordre(b)).map((t) => {
     const r = parseFloat(t["R max (ms)"]), d = parseFloat(t["D (ms)"]);
@@ -896,7 +1014,7 @@ function dessinerTaches(ex) {
 
 function dessinerGroupes(ex) {
   const g = ex.groupes;
-  if (!g.length) { $("#groupes").innerHTML = '<p class="petit">Pas de groupe dans cette exécution.</p>'; return; }
+  if (!g.length) { $("#groupes").innerHTML = '<p class="vide">Aucun groupe de passagers dans cette exécution.</p>'; return; }
   const cols = ["Vol", "Passagers", "Risque", "Bande IA", "Transport", "Rang bus", "Bus obtenu", "Groupe prêt",
                 "Arrivée porte de départ", "Fermeture", "Correspondance"];
   $("#groupes").innerHTML = `<table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>
@@ -926,12 +1044,15 @@ function afficher(k) {
   $("#nb-etapes").textContent = L.etapes.length - 1;
   $("#titre-etape").textContent = e.titre;
   $("#texte-etape").innerHTML = e.texte;
-  $("#notion-etape").innerHTML = e.notion ? `Notion du cours · ${e.notion}` : "";
+  $("#notion-etape").innerHTML = e.notion ? `<span class="titre-notion">Notion du cours</span>${e.notion}` : "";
   $("#qui-etape").innerHTML = (e.noeuds || []).map((n) => `<span class="etiq ${n}">${n === "SIM" ? "Simulateur" : "Nœud " + n}</span>`).join("")
     + (e.tache && /^T\d/.test(e.tache) ? `<span class="etiq tache">${e.tache}</span>` : "");
   $("#temps-etape").textContent = e.t === null || e.t === undefined ? "" : `t = ${fmt(e.t, 1)} ms`;
   $("#heure").textContent = e.sc && e.sc !== "--:--:--" ? e.sc : (ligne && ligne.sc !== "--:--:--" ? ligne.sc : (L.ex.scenario.debut || "--:--:--"));
-  $("#barre-progression").style.width = `${100 * L.k / Math.max(1, L.etapes.length - 1)}%`;
+  document.querySelectorAll("#frise button").forEach((b, j) => {
+    b.classList.toggle("fait", j < L.k);
+    b.classList.toggle("courant", j === L.k);
+  });
   dessinerCarte(L.ex, s, e);
   dessinerFlux(e);
   dessinerVols(s);
@@ -960,25 +1081,36 @@ function arreterLecture() {
 
 function charger(ex) {
   arreterLecture();
+  document.body.classList.remove("sans-execution");
   L.ex = ex;
   L.etapes = construireEtapes(ex);
   $("#nom-scenario").textContent = ex.scenario.nom;
   $("#description-scenario").textContent = ex.scenario.description || "";
-  const rt = $("#badge-rt"); rt.textContent = ex.temps_reel ? "SCHED_FIFO · cœur 0" : "SCHED_OTHER (pas root)"; rt.className = `pastille ${ex.temps_reel ? "ok" : "alerte"}`;
+  const rt = $("#badge-rt"); rt.textContent = ex.temps_reel ? "SCHED_FIFO sur le cœur 0" : "SCHED_OTHER (sans root)"; rt.className = `pastille ${ex.temps_reel ? "ok" : "alerte"}`;
   $("#badge-proc").textContent = ex.processus === "reparti" ? "A, C, D : 3 processus (TCP)" : "A, C, D : 1 processus";
-  const ia = $("#badge-ia"); ia.textContent = ex.ia_coupee ? "IA coupée → repli" : "IA active"; ia.className = `pastille ${ex.ia_coupee ? "alerte" : "ok"}`;
+  const ia = $("#badge-ia"); ia.textContent = ex.ia_coupee ? "IA coupée, règle de repli" : "IA active"; ia.className = `pastille ${ex.ia_coupee ? "alerte" : "ok"}`;
   const dep = ex.taches.reduce((s, t) => s + (parseInt(t["Dépassements"], 10) || 0), 0);
   const tenues = ex.decisions.filter((d) => d.tenu).length;
-  $("#verdict").innerHTML = `<span class="${tenues === ex.decisions.length ? "ok" : "ko"}">${tenues}/${ex.decisions.length} décisions dans le budget</span> · <span class="${dep ? "ko" : "ok"}">${dep} deadline manquée</span>`;
+  $("#verdict").innerHTML = `<span class="${tenues === ex.decisions.length ? "ok" : "ko"}">${tenues} / ${ex.decisions.length} décisions dans le budget</span><span class="${dep ? "ko" : "ok"}">${dep} deadline manquée</span>`;
   $("#console").textContent = [...(ex.entete || []), "", ...(ex.ia || [])].join("\n");
   dessinerTaches(ex);
   dessinerGroupes(ex);
+  $("#frise").innerHTML = L.etapes.map((e, j) => {
+    const cls = j === 0 || e.fin ? "fin" : (e.noeuds && e.noeuds[0]) || "SIM";
+    return `<button type="button" tabindex="-1" class="${esc(cls)}" data-k="${j}" title="Étape ${j} : ${esc(e.titre)}" aria-label="Étape ${j} : ${esc(e.titre)}"></button>`;
+  }).join("");
   afficher(0);
 }
 
 /* ------------------------------------------------------------------ */
 /* Lancement en direct                                                 */
 /* ------------------------------------------------------------------ */
+function signaler(titre, detail) {
+  $("#titre-etape").textContent = titre;
+  $("#texte-etape").innerHTML = `<p>${detail}</p>`;
+  $("#notion-etape").innerHTML = "";
+}
+
 function ligneDirect(src, texte) {
   const z = $("#direct-lignes");
   const d = document.createElement("div");
@@ -994,12 +1126,12 @@ async function lancer() {
     await api("/api/lancer", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario: nom, ia_coupee: $("#opt-ia-coupee").checked, un_processus: $("#opt-un").checked }) });
   } catch (e) {
-    alert("Lancement impossible : " + e.message);
+    signaler("La démo n'a pas pu démarrer", `${esc(e.message)}. Vérifier que le serveur tourne (<code>sudo make ui</code>) et qu'aucune autre démo n'est en cours.`);
     $("#btn-lancer").disabled = false;
     return;
   }
   $("#direct-lignes").innerHTML = "";
-  $("#direct-etat").textContent = "démarrage des nœuds…";
+  $("#direct-etat").textContent = "Démarrage des nœuds…";
   $("#voile").hidden = false;
   const console_ = [];
   const source = new EventSource("/api/flux?depuis=0");
@@ -1008,31 +1140,33 @@ async function lancer() {
     if (e.type === "console") { console_.push(e.texte); ligneDirect("console", e.texte); }
     if (e.type === "journal") {
       ligneDirect(e.fichier, (e.sc ? `[${e.sc}] ` : "") + (e.tache ? e.tache + "  " : "") + e.texte);
-      if (e.fichier === "injecteur") $("#direct-etat").textContent = "le simulateur rejoue le scénario…";
+      if (e.fichier === "injecteur") $("#direct-etat").textContent = "Le simulateur rejoue le scénario…";
     }
     if (e.type === "fin") {
       source.close();
-      $("#direct-etat").textContent = "terminé, préparation du rejeu…";
+      $("#direct-etat").textContent = "Terminé, préparation du rejeu…";
       try {
         const ex = await api(`/api/execution?dossier=${encodeURIComponent(e.dossier)}`);
         ex.entete = [...console_, "", ...(ex.entete || [])];
         charger(ex);
         await remplirExecutions();
+        $("#choix-execution").value = e.dossier;
       } catch (err) {
-        alert("Exécution illisible : " + err.message);
+        signaler("Exécution illisible", `${esc(err.message)}. Les journaux sont dans <code>${esc(e.dossier)}</code>.`);
       }
       $("#voile").hidden = true;
       $("#btn-lancer").disabled = false;
     }
   };
-  source.onerror = () => { $("#direct-etat").textContent = "connexion au serveur perdue…"; };
+  source.onerror = () => { $("#direct-etat").textContent = "Connexion au serveur perdue, nouvelle tentative…"; };
 }
 
 async function remplirExecutions() {
   const liste = await api("/api/executions");
   const sel = $("#choix-execution");
-  sel.innerHTML = '<option value="">une exécution passée…</option>' +
-    liste.map((x) => `<option value="${esc(x.dossier)}">${esc(x.scenario)} · ${esc(x.dossier.replace("results/", ""))} · ${esc(x.date)}</option>`).join("");
+  sel.innerHTML = '<option value="">Choisir…</option>' +
+    liste.map((x) => `<option value="${esc(x.dossier)}">${esc(x.scenario)}, le ${esc(x.date)} (${esc(x.dossier.replace("results/", ""))})</option>`).join("");
+  return liste;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1048,10 +1182,16 @@ function brancher() {
     if (e.target.matches("select, input") || !L.ex) return;
     if (e.key === "ArrowRight") { arreterLecture(); afficher(L.k + 1); e.preventDefault(); }
     if (e.key === "ArrowLeft") { arreterLecture(); afficher(L.k - 1); e.preventDefault(); }
-    if (e.key === " ") { lecture(); e.preventDefault(); }
+    if (e.key === " " && !e.target.matches("button")) { lecture(); e.preventDefault(); }
+    if (e.key === "Home") { arreterLecture(); afficher(0); e.preventDefault(); }
+    if (e.key === "End") { arreterLecture(); afficher(L.etapes.length - 1); e.preventDefault(); }
+  });
+  $("#frise").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (b) { arreterLecture(); afficher(+b.dataset.k); }
   });
   document.querySelectorAll(".onglet").forEach((b) => b.onclick = () => {
-    document.querySelectorAll(".onglet").forEach((x) => x.classList.toggle("actif", x === b));
+    document.querySelectorAll(".onglet").forEach((x) => { x.classList.toggle("actif", x === b); x.setAttribute("aria-selected", x === b); });
     document.querySelectorAll(".panneau").forEach((p) => p.classList.toggle("actif", p.id === "onglet-" + b.dataset.onglet));
   });
   $("#chronologie").addEventListener("click", (e) => {
@@ -1066,9 +1206,10 @@ function brancher() {
 
 async function demarrer() {
   brancher();
+  document.body.classList.add("sans-execution");
   ["#btn-prec", "#btn-suiv", "#btn-debut", "#btn-fin"].forEach((s) => { $(s).disabled = true; });
   if (EXPORT) {
-    $("#commandes").innerHTML = '<span class="pastille">Exécution enregistrée · ' + esc(EXPORT.dossier) + "</span>";
+    $("#commandes").innerHTML = '<span class="pastille">Exécution enregistrée : ' + esc(EXPORT.dossier) + "</span>";
     charger(EXPORT);
     return;
   }
@@ -1076,7 +1217,7 @@ async function demarrer() {
     const [scs, etat] = await Promise.all([api("/api/scenarios"), api("/api/etat")]);
     $("#choix-scenario").innerHTML = scs.map((s) => `<option value="${esc(s.nom)}" title="${esc(s.description)}">${esc(s.nom)}</option>`).join("");
     if (!etat.root) {
-      const b = $("#badge-rt"); b.textContent = "serveur sans root : démo en SCHED_OTHER"; b.className = "pastille alerte";
+      const b = $("#badge-rt"); b.textContent = "Serveur sans root : démo en SCHED_OTHER"; b.className = "pastille alerte";
     }
     $("#choix-scenario").onchange = async () => {
       const s = await api(`/api/scenario?nom=${encodeURIComponent($("#choix-scenario").value)}`);
@@ -1090,10 +1231,16 @@ async function demarrer() {
       if (!e.target.value) return;
       charger(await api(`/api/execution?dossier=${encodeURIComponent(e.target.value)}`));
     };
-    await remplirExecutions();
+    const liste = await remplirExecutions();
+    /* ecran utile des l'ouverture : la derniere execution du scenario choisi */
+    const derniere = liste.find((x) => x.scenario === $("#choix-scenario").value) || liste[0];
+    if (derniere) {
+      $("#choix-execution").value = derniere.dossier;
+      charger(await api(`/api/execution?dossier=${encodeURIComponent(derniere.dossier)}`));
+    }
   } catch (e) {
     $("#titre-etape").textContent = "Serveur injoignable";
-    $("#texte-etape").innerHTML = `<p>Lancer le serveur sous WSL : <code>sudo make ui</code>, puis recharger cette page.</p><p class="petit">${esc(e.message)}</p>`;
+    $("#texte-etape").innerHTML = `<p>Lancer le serveur sous WSL avec <code>sudo make ui</code>, puis recharger cette page.</p><p>Sans WSL, ouvrir <code>ui/demo.html</code> : c'est le rejeu d'une démo enregistrée.</p><p class="petit">${esc(e.message)}</p>`;
   }
 }
 

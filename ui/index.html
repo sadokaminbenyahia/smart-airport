@@ -3,18 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Smart Airport · démonstration</title>
+<title>AI Smart Airport, démonstration</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="barre">
-  <div class="titre">
-    <div class="logo">✈</div>
+<header class="tour">
+  <div class="marque">
+    <div class="logo" aria-hidden="true">✈</div>
     <div>
       <h1>AI Smart Airport</h1>
-      <div class="sous-titre">Démonstration temps réel · scénario <b id="nom-scenario">—</b></div>
+      <div class="sous-titre">Démonstration temps réel du scénario <b id="nom-scenario">—</b></div>
     </div>
   </div>
+  <div class="statut" id="bandeau">
+    <span class="pastille" id="badge-rt">—</span>
+    <span class="pastille" id="badge-proc">—</span>
+    <span class="pastille" id="badge-ia">—</span>
+    <span class="verdict" id="verdict"></span>
+  </div>
+  <div class="horloge" title="Heure de l'aéroport à l'étape affichée">
+    <span>Heure de l'aéroport</span>
+    <b id="heure">--:--:--</b>
+  </div>
+</header>
+
+<div class="pupitre">
   <div class="commandes" id="commandes">
     <label class="champ">Scénario
       <select id="choix-scenario"></select>
@@ -22,112 +35,112 @@
     <label class="case"><input type="checkbox" id="opt-ia-coupee"> IA coupée</label>
     <label class="case"><input type="checkbox" id="opt-un"> Un seul processus</label>
     <button class="bouton principal" id="btn-lancer">▶ Lancer la démo</button>
-    <label class="champ">ou rejouer
-      <select id="choix-execution"><option value="">une exécution passée…</option></select>
+    <span class="separe" aria-hidden="true"></span>
+    <label class="champ">Rejouer une exécution enregistrée
+      <select id="choix-execution"><option value="">Choisir…</option></select>
     </label>
   </div>
-</header>
-
-<div class="bandeau" id="bandeau">
-  <span class="pastille" id="badge-rt">—</span>
-  <span class="pastille" id="badge-proc">—</span>
-  <span class="pastille" id="badge-ia">—</span>
-  <span class="description" id="description-scenario"></span>
-  <span class="verdict" id="verdict"></span>
+  <p class="description" id="description-scenario"></p>
 </div>
 
 <main class="grille">
-  <section class="colonne gauche">
-    <div class="carte">
-      <div class="entete-carte">
-        <h2>L'aéroport</h2>
-        <div class="horloge"><span class="petit">heure de l'aéroport</span> <b id="heure">--:--:--</b></div>
-      </div>
-      <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
+  <div class="colonne">
+  <section class="carte plan" aria-labelledby="t-plan">
+    <div class="entete-carte">
+      <h2 id="t-plan">Plan des portes</h2>
       <div class="legende">
-        <span><i class="pt libre"></i> porte libre</span>
-        <span><i class="pt reservee"></i> porte réservée</span>
-        <span><i class="pt hs"></i> hors service</span>
-        <span><i class="pt depart"></i> porte de départ (correspondance)</span>
-        <span><i class="trait-chemin"></i> chemin du groupe</span>
+        <span><i class="pt libre"></i>libre</span>
+        <span><i class="pt reservee"></i>réservée</span>
+        <span><i class="pt hs"></i>hors service</span>
+        <span><i class="pt depart"></i>porte de départ</span>
+        <span><i class="trait-chemin"></i>chemin d'un groupe</span>
       </div>
     </div>
-    <div class="deux">
-      <div class="carte">
-        <h2>Messages entre les nœuds</h2>
-        <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
-      </div>
-      <div class="carte">
-        <h2>Vols et correspondances</h2>
-        <div id="vols"></div>
-      </div>
-    </div>
+    <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
   </section>
 
-  <section class="colonne droite">
-    <div class="carte etape">
-      <div class="entete-carte">
-        <h2>Étape <span id="num-etape">0</span> / <span id="nb-etapes">0</span></h2>
-        <div class="temps" id="temps-etape"></div>
-      </div>
-      <div class="qui" id="qui-etape"></div>
-      <h3 id="titre-etape">Choisissez un scénario et lancez la démo</h3>
-      <div class="texte" id="texte-etape">
-        La démo lance les quatre nœuds (A, C, D en C/POSIX temps réel, B l'IA en Python), puis le
-        simulateur rejoue le scénario. Ensuite, l'interface rejoue l'exécution étape par étape :
-        chaque décision, avec le temps mesuré et la notion du cours qui l'explique.
-      </div>
-      <div class="notion" id="notion-etape"></div>
-      <div class="lecteur">
-        <button class="bouton" id="btn-debut" title="Début">⏮</button>
-        <button class="bouton" id="btn-prec" title="Étape précédente (←)">◀</button>
-        <button class="bouton principal" id="btn-lecture" title="Lecture / pause (espace)">▶ Lecture</button>
-        <button class="bouton" id="btn-suiv" title="Étape suivante (→)">▶</button>
-        <button class="bouton" id="btn-fin" title="Fin">⏭</button>
-        <label class="champ compact">Vitesse
-          <select id="vitesse">
-            <option value="4500">lente</option>
-            <option value="2800" selected>normale</option>
-            <option value="1300">rapide</option>
-          </select>
-        </label>
-      </div>
-      <div class="progression"><div id="barre-progression"></div></div>
-    </div>
-    <div class="carte">
-      <h2>Décisions : événement → décision</h2>
-      <div id="decisions" class="table-defile"></div>
-    </div>
+  <div class="deux">
+  <section class="carte flux-carte" aria-labelledby="t-flux">
+    <h2 id="t-flux">Messages entre les nœuds</h2>
+    <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
   </section>
+
+  <section class="carte vols-carte" aria-labelledby="t-vols">
+    <h2 id="t-vols">Vols et correspondances</h2>
+    <div id="vols"></div>
+  </section>
+
+  </div>
+  </div>
+
+  <div class="colonne droite">
+  <section class="carte etape" aria-live="polite" aria-labelledby="titre-etape">
+    <div class="entete-etape">
+      <span class="num-etape">Étape <b id="num-etape">0</b> sur <span id="nb-etapes">0</span></span>
+      <span class="temps" id="temps-etape"></span>
+    </div>
+    <div class="qui" id="qui-etape"></div>
+    <h3 id="titre-etape">Choisissez un scénario et lancez la démo</h3>
+    <div class="texte" id="texte-etape">
+      <p>La démo lance les quatre nœuds : A, C et D en C/POSIX temps réel, B (l'IA) en Python. Le
+      simulateur rejoue ensuite le scénario.</p>
+      <p>L'interface rejoue alors l'exécution étape par étape : chaque décision, avec le temps mesuré
+      et la notion du cours qui l'explique.</p>
+    </div>
+    <div class="notion" id="notion-etape"></div>
+    <div class="lecteur">
+      <div class="boutons">
+        <button class="bouton icone" id="btn-debut" title="Première étape (Début)" aria-label="Première étape">⏮</button>
+        <button class="bouton icone" id="btn-prec" title="Étape précédente (←)" aria-label="Étape précédente">◀</button>
+        <button class="bouton principal" id="btn-lecture" title="Lecture ou pause (espace)">▶ Lecture</button>
+        <button class="bouton icone" id="btn-suiv" title="Étape suivante (→)" aria-label="Étape suivante">▶</button>
+        <button class="bouton icone" id="btn-fin" title="Bilan (Fin)" aria-label="Bilan">⏭</button>
+      </div>
+      <label class="champ compact">Vitesse
+        <select id="vitesse">
+          <option value="4500">lente</option>
+          <option value="2800" selected>normale</option>
+          <option value="1300">rapide</option>
+        </select>
+      </label>
+    </div>
+    <div class="frise" id="frise" role="group" aria-label="Toutes les étapes, cliquer pour y aller"></div>
+  </section>
+
+  <section class="carte decisions-carte" aria-labelledby="t-dec">
+    <h2 id="t-dec">Décisions, de l'événement à la porte</h2>
+    <div id="decisions" class="table-defile"></div>
+  </section>
+  </div>
 </main>
 
 <section class="carte onglets-carte">
-  <div class="onglets" role="tablist">
-    <button class="onglet actif" data-onglet="chronologie">Chronologie</button>
-    <button class="onglet" data-onglet="taches">Tâches et deadlines</button>
-    <button class="onglet" data-onglet="groupes">Groupes</button>
-    <button class="onglet" data-onglet="console">Console</button>
+  <div class="onglets" role="tablist" aria-label="Détails de l'exécution">
+    <button class="onglet actif" role="tab" aria-selected="true" aria-controls="onglet-chronologie" data-onglet="chronologie">Chronologie</button>
+    <button class="onglet" role="tab" aria-selected="false" aria-controls="onglet-taches" data-onglet="taches">Tâches et deadlines</button>
+    <button class="onglet" role="tab" aria-selected="false" aria-controls="onglet-groupes" data-onglet="groupes">Groupes</button>
+    <button class="onglet" role="tab" aria-selected="false" aria-controls="onglet-console" data-onglet="console">Console</button>
   </div>
-  <div class="panneau actif" id="onglet-chronologie"><div id="chronologie" class="table-defile haute"></div></div>
-  <div class="panneau" id="onglet-taches"><div id="taches" class="table-defile haute"></div></div>
-  <div class="panneau" id="onglet-groupes"><div id="groupes" class="table-defile haute"></div></div>
-  <div class="panneau" id="onglet-console"><pre id="console" class="console"></pre></div>
+  <div class="panneau actif" role="tabpanel" id="onglet-chronologie"><div id="chronologie" class="table-defile haute"></div></div>
+  <div class="panneau" role="tabpanel" id="onglet-taches"><div id="taches" class="table-defile haute"></div></div>
+  <div class="panneau" role="tabpanel" id="onglet-groupes"><div id="groupes" class="table-defile haute"></div></div>
+  <div class="panneau" role="tabpanel" id="onglet-console"><pre id="console" class="console"></pre></div>
 </section>
 
 <div class="voile" id="voile" hidden>
-  <div class="direct">
+  <div class="direct" role="dialog" aria-modal="true" aria-labelledby="t-direct">
     <div class="entete-carte">
-      <h2><span class="point-direct"></span> Exécution en cours</h2>
-      <span class="petit" id="direct-etat">démarrage des nœuds…</span>
+      <h2 id="t-direct"><span class="point-direct"></span>Exécution en cours</h2>
+      <span class="etat-direct" id="direct-etat">Démarrage des nœuds…</span>
     </div>
-    <p class="petit">Les journaux arrivent en direct (la tâche T9 de chaque nœud les vide toutes les
-      secondes). À la fin, l'exécution est rejouée étape par étape.</p>
+    <p class="aide">Les journaux arrivent en direct : la tâche T9 de chaque nœud les vide toutes les
+      secondes. À la fin, l'exécution est rejouée étape par étape.</p>
     <div id="direct-lignes" class="direct-lignes"></div>
   </div>
 </div>
 
-<footer class="pied">INSAT · Systèmes Temps Réel · RT4/2 · Sadok Amin Ben Yahia, Mohamed Yassine Turki,
-  Mariem Kammoun, Omar Babbou</footer>
+<footer class="pied">INSAT, Systèmes Temps Réel, RT4/2. Sadok Amin Ben Yahia, Mohamed Yassine Turki,
+  Mariem Kammoun, Omar Babbou.</footer>
 
 <script src="app.js"></script>
 </body>

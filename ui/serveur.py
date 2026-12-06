@@ -266,7 +266,8 @@ class Lancement:
     def _executer(self, cmd: list[str], sortie: Path):
         self.ajouter({"type": "debut", "commande": " ".join(cmd)})
         fin = threading.Event()
-        suivi = threading.Thread(target=self._suivre, args=(sortie, fin), daemon=True)
+        debut = time.time()
+        suivi = threading.Thread(target=self._suivre, args=(sortie, fin, debut), daemon=True)
         try:
             p = subprocess.Popen(cmd, cwd=RACINE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                  text=True, encoding="utf-8", errors="replace", bufsize=1)
@@ -285,8 +286,9 @@ class Lancement:
         with self.verrou:
             self.actif = False
 
-    def _suivre(self, sortie: Path, fin: threading.Event):
-        """Relaie les lignes des journaux au fur et a mesure (T9 les vide toutes les secondes)."""
+    def _suivre(self, sortie: Path, fin: threading.Event, debut: float):
+        """Relaie les lignes des journaux au fur et a mesure (T9 les vide toutes les secondes).
+        Les fichiers plus anciens que le lancement viennent de l'execution precedente : ignores."""
         positions: dict[str, int] = {}
         time.sleep(0.3)                       # run_all.sh efface puis recree le dossier
         while True:
@@ -295,6 +297,8 @@ class Lancement:
                 if f.name == "codes.txt":
                     continue
                 try:
+                    if f.stat().st_mtime < debut - 1:
+                        continue
                     with f.open("rb") as h:
                         h.seek(positions.get(f.name, 0))
                         bloc = h.read()

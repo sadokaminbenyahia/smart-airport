@@ -115,7 +115,7 @@ function construireEtapes(ex) {
   });
 
   const ajouter = (l, idx, e) => {
-    const v = /(TU\d+)/.exec(e.titre || "");
+    const v = /\b(TU\d+)\b/.exec(e.titre || "");
     etapes.push({ i: idx, t: l.t, sc: l.sc, noeuds: [l.noeud], tache: l.tache, vol: v ? v[1] : null, ...e });
   };
   const enAttente = new Map();      /* groupes qui attendent un bus, et leur priorite */
@@ -371,54 +371,66 @@ function dessinerCarte(ex, etat, etape) {
   const departs = {};
   ex.aeroport.vols.forEach((v) => { (departs[v.porte_depart] ||= []).push(`${v.vol_suivant} ${v.depart_suivant}`); });
 
+  const defs = el("defs", {}, svg);
+  const motif = el("pattern", { id: "hachures", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 8, height: 8, fill: "#fbe9eb" }, motif);
+  el("rect", { width: 3, height: 8, fill: "#f2c1c7" }, motif);
+
+  /* voies de circulation : bande claire et axe pointillé, comme sur une carte d'aérodrome */
   const g = el("g", {}, svg);
-  ex.aeroport.aretes.forEach(([a, b, d]) => {
-    if (!pos[a] || !pos[b]) return;
-    el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "arete" }, g);
-    texteSvg(g, (pos[a][0] + pos[b][0]) / 2 + 4, (pos[a][1] + pos[b][1]) / 2 - 4, `${d} m`, "arete-texte");
-  });
+  const aretes = ex.aeroport.aretes.filter(([a, b]) => pos[a] && pos[b]);
+  aretes.forEach(([a, b]) => el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "voie" }, g));
+  aretes.forEach(([a, b]) => el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: "voie-axe" }, g));
 
   /* chemins des groupes : celui de l'etape courante en avant, les autres estompes */
   const focus = etape && etape.vol;
   const groupes = Object.entries(etat.groupes).filter(([, gr]) => gr.chemin);
-  groupes.sort(([a], [b]) => (a === focus) - (b === focus));
-  groupes.forEach(([vol, gr]) => {
+  const traces = groupes.slice().sort(([a], [b]) => (a === focus) - (b === focus));
+  traces.forEach(([vol, gr]) => {
     const pts = gr.chemin.filter((n) => pos[n]).map((n) => pos[n].join(",")).join(" ");
-    el("polyline", { points: pts, class: `chemin${focus && vol !== focus ? " estompe" : ""}` }, svg);
+    const estompe = focus && vol !== focus ? " estompe" : "";
+    el("polyline", { points: pts, class: `chemin-gaine${estompe}` }, svg);
+    el("polyline", { points: pts, class: `chemin${estompe}` }, svg);
   });
-  Object.entries(etat.groupes).filter(([, gr]) => gr.chemin).forEach(([vol, gr], k) => {
+  /* distances par-dessus les chemins, pour rester lisibles */
+  aretes.forEach(([a, b, d]) => {
+    texteSvg(svg, (pos[a][0] + pos[b][0]) / 2 + 8, (pos[a][1] + pos[b][1]) / 2 - 8, `${d} m`, "arete-texte");
+  });
+  groupes.forEach(([vol, gr], k) => {
     const eg = el("g", { class: `etiquette-chemin${focus && vol !== focus ? " estompe" : ""}` }, svg);
-    const txt = `${vol} : ${gr.transport || ""}${gr.statut ? " · correspondance " + gr.statut : ""}`;
-    el("rect", { x: 14, y: 300 + k * 26, width: txt.length * 6.7 + 16, height: 21 }, eg);
-    texteSvg(eg, 22, 315 + k * 26, txt, "");
+    const txt = `${vol} ${gr.transport || ""}${gr.statut ? ", correspondance " + gr.statut : ""}`;
+    const r = el("rect", { x: 14, y: 318 + k * 28 - 16, height: 23, rx: 3 }, eg);
+    const t = texteSvg(eg, 24, 318 + k * 28, txt, "");
+    r.setAttribute("width", (t.getComputedTextLength() || txt.length * 6.6) + 20);
   });
 
-  const noms = new Set([...Object.keys(pos)]);
-  for (const n of noms) {
+  for (const n of Object.keys(pos)) {
     const [x, y] = pos[n];
     if (n === "H" || /^H\d*$/.test(n)) {
       const c = el("g", { class: "carrefour" }, svg);
-      el("circle", { cx: x, cy: y, r: 16 }, c); texteSvg(c, x, y + 4, n, "");
+      el("circle", { cx: x, cy: y, r: 17 }, c); texteSvg(c, x, y + 5, n, "");
       continue;
     }
     if (etat.zones[n] || /^S\d+$/.test(n)) {
       const z = etat.zones[n] || { personnes: 0, attente: 0 };
       const s = el("g", { class: "securite" }, svg);
-      el("rect", { x: x - 70, y: y - 34, width: 140, height: 70, class: "fond" }, s);
-      texteSvg(s, x, y - 15, `Sécurité ${n}`, "nom");
-      texteSvg(s, x, y + 2, `${z.personnes} pers. · ${fmt(z.attente, 0)} min`, "info");
-      el("rect", { x: x - 55, y: y + 12, width: 110, height: 8, class: "jauge-fond" }, s);
-      el("rect", { x: x - 55, y: y + 12, width: Math.min(110, z.personnes / 200 * 110), height: 8, class: "jauge" }, s);
+      el("rect", { x: x - 74, y: y - 38, width: 148, height: 78, rx: 4, class: "fond" }, s);
+      el("rect", { x: x - 73, y: y - 37, width: 146, height: 23, rx: 3, class: "plaque" }, s);
+      texteSvg(s, x, y - 20, `Sécurité ${n}`, "nom");
+      texteSvg(s, x, y + 7, `${z.personnes} personnes, ${fmt(z.attente, 0)} min`, "info");
+      el("rect", { x: x - 58, y: y + 18, width: 116, height: 8, rx: 2, class: "jauge-fond" }, s);
+      el("rect", { x: x - 58, y: y + 18, width: Math.min(116, z.personnes / 200 * 116), height: 8, rx: 2, class: "jauge" }, s);
       continue;
     }
     const p = etat.portes[n];
-    let cls = "depart", info = (departs[n] || []).join(" · ") || "";
-    if (p) { cls = p.etat === "hs" ? "hs" : p.etat; info = p.etat === "hs" ? "HORS SERVICE" : (p.vol || "libre"); }
+    let cls = "depart", info = (departs[n] || []).join(", ") || "";
+    if (p) { cls = p.etat === "hs" ? "hs" : p.etat; info = p.etat === "hs" ? "hors service" : (p.vol || "libre"); }
     else if (!departs[n] && !/^G/.test(n)) continue;
     const pg = el("g", { class: `porte ${cls}${etat.change === n ? " change" : ""}` }, svg);
-    el("rect", { x: x - 46, y: y - 25, width: 92, height: 50 }, pg);
-    texteSvg(pg, x, y - 3, n, "nom");
-    texteSvg(pg, x, y + 15, info.length > 16 ? info.slice(0, 15) + "…" : info, "info");
+    el("rect", { x: x - 48, y: y - 27, width: 96, height: 56, rx: 4, class: "corps" }, pg);
+    el("rect", { x: x - 47, y: y - 26, width: 94, height: 22, rx: 3, class: "plaque" }, pg);
+    texteSvg(pg, x, y - 10, n, "nom");
+    texteSvg(pg, x, y + 18, info.length > 16 ? info.slice(0, 15) + "…" : info, "info");
   }
 }
 
@@ -455,7 +467,9 @@ function dessinerFlux(etape) {
   const svg = $("#flux");
   svg.innerHTML = "";
   const defs = el("defs", {}, svg);
-  for (const [n, couleur] of [["gris", "#d0d7de"], ["A", "#257de0"], ["B", "#d99500"], ["C", "#f47230"], ["D", "#00a383"], ["SIM", "#8c959f"], ["rouge", "#d1242f"]]) {
+  const css = getComputedStyle(document.documentElement);
+  const teinte = (v) => css.getPropertyValue(v).trim();
+  for (const [n, couleur] of [["gris", "#cbd3d8"], ["A", teinte("--A")], ["B", teinte("--B")], ["C", teinte("--C")], ["D", teinte("--D")], ["SIM", teinte("--SIM")], ["rouge", teinte("--ko")]]) {
     const m = el("marker", { id: `pointe-${n}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
     el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: couleur }, m);
   }
@@ -481,8 +495,8 @@ function dessinerFlux(etape) {
     const d = cheminFleche(a, b);
     const [lx, ly] = positionEtiquette(a, b);
     const t = texteSvg(svg, lx, ly, mode === "repli" ? "pas de réponse (200 ms)" : nom, "msg-texte");
-    t.setAttribute("fill", mode === "repli" ? "var(--rouge)" : `var(--${a})`);
-    const point = el("circle", { r: 6, fill: mode === "repli" ? "var(--rouge)" : `var(--${a})`, opacity: 0 }, svg);
+    t.setAttribute("fill", mode === "repli" ? "var(--ko)" : `var(--${a})`);
+    const point = el("circle", { r: 6, fill: mode === "repli" ? "var(--ko)" : `var(--${a})`, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
     const anim = el("animateMotion", { dur: "0.9s", begin: `${0.15 + k * 0.7}s`, fill: "freeze", path: d }, point);
     el("set", { attributeName: "opacity", to: 1, begin: `${0.15 + k * 0.7}s` }, point);
     void anim;
@@ -497,17 +511,17 @@ function dessinerVols(etat) {
     const risque = v.risque;
     return `<div class="vol${v.touche ? " touche" : ""}">
       <div class="ligne1"><span class="code">${esc(v.vol)}</span>
-        <span class="petit">${v.prioritaire === null ? "" : v.prioritaire ? '<span class="etat-ko">PRIORITAIRE</span>' : "normal"}</span></div>
+        ${v.prioritaire === null ? "" : v.prioritaire ? '<span class="drapeau prioritaire">groupe prioritaire</span>' : '<span class="drapeau normal">groupe normal</span>'}</div>
       <div class="grille-vol">
         <span>Arrivée</span><span>${esc(v.arrivee_prevue)}${v.retard ? ` → <b>${esc(v.estimee)}</b> <span class="retard">+${v.retard} min</span>` : ""}</span>
         <span>Porte</span><span>${v.porte_actuelle ? `<b>${esc(v.porte_actuelle)}</b>` : '<span class="etat-ko">aucune</span>'}${v.porte_actuelle !== v.porte ? ` <span class="petit">(prévue ${esc(v.porte)})</span>` : ""}</span>
         <span>Correspondance</span><span>${esc(v.correspondances)} passagers → ${esc(v.vol_suivant)} à ${esc(v.depart_suivant)}, porte ${esc(v.porte_depart)}</span>
         ${v.marge != null ? `<span>Marge</span><span><b>${fmt(v.marge, 0)} min</b></span>` : ""}
-        ${g.transport ? `<span>Groupe</span><span>${esc(g.transport)}${g.statut ? ` · <span class="${g.statut === "tenue" ? "etat-ok" : "etat-ko"}">correspondance ${g.statut}</span>` : ""}</span>` : ""}
+        ${g.transport ? `<span>Groupe</span><span>${esc(g.transport)}${g.statut ? `, <span class="${g.statut === "tenue" ? "etat-ok" : "etat-ko"}">correspondance ${g.statut}</span>` : ""}</span>` : ""}
       </div>
       ${v.source ? `<div class="risque"><span>Risque</span>
         <div class="rail"><div class="valeur" style="width:${risque == null ? 0 : risque * 100}%"></div><div class="seuil" style="left:30%" title="seuil 0,30"></div></div>
-        <b>${risque == null ? `<span class="source-repli">repli</span>` : fmt(risque, 2)}</b><span class="petit">bande ${v.bande}</span></div>` : ""}
+        <b>${risque == null ? `<span class="source-repli">repli</span>` : fmt(risque, 2)}</b><span class="petit">priorité ${v.bande}</span></div>` : ""}
     </div>`;
   }).join("");
 }
@@ -519,7 +533,7 @@ function barre(val, max) {
 }
 
 function dessinerDecisions(ex, tCourant) {
-  if (!ex.decisions.length) { $("#decisions").innerHTML = '<p class="petit">Aucune décision dans cette exécution.</p>'; return; }
+  if (!ex.decisions.length) { $("#decisions").innerHTML = '<p class="vide">Aucune décision dans cette exécution.</p>'; return; }
   const lignes = ex.decisions.map((d) => {
     const total = d.depuis_injection ?? d.e2e;
     const futur = tCourant === null || d.t > tCourant + 0.001;
@@ -527,12 +541,11 @@ function dessinerDecisions(ex, tCourant) {
       <td>${esc(d.sc)}</td><td><b>${esc(d.vol)}</b><br><span class="petit">${esc(d.type)}</span></td>
       <td>${esc(d.porte)}</td>
       <td class="n">${d.source === "IA" ? fmt(d.risque, 3) : "—"}<br><span class="${d.source === "IA" ? "source-ia" : "source-repli"}">${d.source === "IA" ? "IA" : "repli"}</span></td>
-      <td class="n"><b>${fmt(total, 1)}</b> ms<br><span class="petit">budget ${d.budget}</span></td>
-      <td>${barre(total, d.budget)}</td>
+      <td class="n"><b>${fmt(total, 1)}</b> ms <span class="petit">/ ${d.budget}</span>${barre(total, d.budget)}</td>
       <td>${d.tenu ? '<span class="etat-ok">✓</span>' : '<span class="etat-ko">✗</span>'}</td></tr>`;
   }).join("");
-  $("#decisions").innerHTML = `<table><thead><tr><th>Heure</th><th>Vol, événement</th><th>Porte</th><th class="n">Risque</th>
-    <th class="n">Év. → décision</th><th>Part du budget</th><th>Tenu</th></tr></thead><tbody>${lignes}</tbody></table>`;
+  $("#decisions").innerHTML = `<table><thead><tr><th>Heure</th><th>Vol</th><th>Porte</th><th class="n">Risque</th>
+    <th class="n" title="De l'événement à la décision, face au budget">Délai (ms)</th><th>Tenu</th></tr></thead><tbody>${lignes}</tbody></table>`;
 }
 
 function dessinerChronologie(ex, etapes, k) {
@@ -550,7 +563,7 @@ function dessinerChronologie(ex, etapes, k) {
 }
 
 function dessinerTaches(ex) {
-  if (!ex.taches.length) { $("#taches").innerHTML = '<p class="petit">Pas de bilan des tâches.</p>'; return; }
+  if (!ex.taches.length) { $("#taches").innerHTML = '<p class="vide">Pas de bilan des tâches : le nœud n\'a pas écrit son résumé.</p>'; return; }
   const ordre = (t) => -(parseInt(t["Prio"], 10) || 0);
   const rows = ex.taches.slice().sort((a, b) => ordre(a) - ordre(b)).map((t) => {
     const r = parseFloat(t["R max (ms)"]), d = parseFloat(t["D (ms)"]);
@@ -572,7 +585,7 @@ function dessinerTaches(ex) {
 
 function dessinerGroupes(ex) {
   const g = ex.groupes;
-  if (!g.length) { $("#groupes").innerHTML = '<p class="petit">Pas de groupe dans cette exécution.</p>'; return; }
+  if (!g.length) { $("#groupes").innerHTML = '<p class="vide">Aucun groupe de passagers dans cette exécution.</p>'; return; }
   const cols = ["Vol", "Passagers", "Risque", "Bande IA", "Transport", "Rang bus", "Bus obtenu", "Groupe prêt",
                 "Arrivée porte de départ", "Fermeture", "Correspondance"];
   $("#groupes").innerHTML = `<table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>
@@ -602,12 +615,15 @@ function afficher(k) {
   $("#nb-etapes").textContent = L.etapes.length - 1;
   $("#titre-etape").textContent = e.titre;
   $("#texte-etape").innerHTML = e.texte;
-  $("#notion-etape").innerHTML = e.notion ? `Notion du cours · ${e.notion}` : "";
+  $("#notion-etape").innerHTML = e.notion ? `<span class="titre-notion">Notion du cours</span>${e.notion}` : "";
   $("#qui-etape").innerHTML = (e.noeuds || []).map((n) => `<span class="etiq ${n}">${n === "SIM" ? "Simulateur" : "Nœud " + n}</span>`).join("")
     + (e.tache && /^T\d/.test(e.tache) ? `<span class="etiq tache">${e.tache}</span>` : "");
   $("#temps-etape").textContent = e.t === null || e.t === undefined ? "" : `t = ${fmt(e.t, 1)} ms`;
   $("#heure").textContent = e.sc && e.sc !== "--:--:--" ? e.sc : (ligne && ligne.sc !== "--:--:--" ? ligne.sc : (L.ex.scenario.debut || "--:--:--"));
-  $("#barre-progression").style.width = `${100 * L.k / Math.max(1, L.etapes.length - 1)}%`;
+  document.querySelectorAll("#frise button").forEach((b, j) => {
+    b.classList.toggle("fait", j < L.k);
+    b.classList.toggle("courant", j === L.k);
+  });
   dessinerCarte(L.ex, s, e);
   dessinerFlux(e);
   dessinerVols(s);
@@ -636,25 +652,36 @@ function arreterLecture() {
 
 function charger(ex) {
   arreterLecture();
+  document.body.classList.remove("sans-execution");
   L.ex = ex;
   L.etapes = construireEtapes(ex);
   $("#nom-scenario").textContent = ex.scenario.nom;
   $("#description-scenario").textContent = ex.scenario.description || "";
-  const rt = $("#badge-rt"); rt.textContent = ex.temps_reel ? "SCHED_FIFO · cœur 0" : "SCHED_OTHER (pas root)"; rt.className = `pastille ${ex.temps_reel ? "ok" : "alerte"}`;
+  const rt = $("#badge-rt"); rt.textContent = ex.temps_reel ? "SCHED_FIFO sur le cœur 0" : "SCHED_OTHER (sans root)"; rt.className = `pastille ${ex.temps_reel ? "ok" : "alerte"}`;
   $("#badge-proc").textContent = ex.processus === "reparti" ? "A, C, D : 3 processus (TCP)" : "A, C, D : 1 processus";
-  const ia = $("#badge-ia"); ia.textContent = ex.ia_coupee ? "IA coupée → repli" : "IA active"; ia.className = `pastille ${ex.ia_coupee ? "alerte" : "ok"}`;
+  const ia = $("#badge-ia"); ia.textContent = ex.ia_coupee ? "IA coupée, règle de repli" : "IA active"; ia.className = `pastille ${ex.ia_coupee ? "alerte" : "ok"}`;
   const dep = ex.taches.reduce((s, t) => s + (parseInt(t["Dépassements"], 10) || 0), 0);
   const tenues = ex.decisions.filter((d) => d.tenu).length;
-  $("#verdict").innerHTML = `<span class="${tenues === ex.decisions.length ? "ok" : "ko"}">${tenues}/${ex.decisions.length} décisions dans le budget</span> · <span class="${dep ? "ko" : "ok"}">${dep} deadline manquée</span>`;
+  $("#verdict").innerHTML = `<span class="${tenues === ex.decisions.length ? "ok" : "ko"}">${tenues} / ${ex.decisions.length} décisions dans le budget</span><span class="${dep ? "ko" : "ok"}">${dep} deadline manquée</span>`;
   $("#console").textContent = [...(ex.entete || []), "", ...(ex.ia || [])].join("\n");
   dessinerTaches(ex);
   dessinerGroupes(ex);
+  $("#frise").innerHTML = L.etapes.map((e, j) => {
+    const cls = j === 0 || e.fin ? "fin" : (e.noeuds && e.noeuds[0]) || "SIM";
+    return `<button type="button" tabindex="-1" class="${esc(cls)}" data-k="${j}" title="Étape ${j} : ${esc(e.titre)}" aria-label="Étape ${j} : ${esc(e.titre)}"></button>`;
+  }).join("");
   afficher(0);
 }
 
 /* ------------------------------------------------------------------ */
 /* Lancement en direct                                                 */
 /* ------------------------------------------------------------------ */
+function signaler(titre, detail) {
+  $("#titre-etape").textContent = titre;
+  $("#texte-etape").innerHTML = `<p>${detail}</p>`;
+  $("#notion-etape").innerHTML = "";
+}
+
 function ligneDirect(src, texte) {
   const z = $("#direct-lignes");
   const d = document.createElement("div");
@@ -670,12 +697,12 @@ async function lancer() {
     await api("/api/lancer", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario: nom, ia_coupee: $("#opt-ia-coupee").checked, un_processus: $("#opt-un").checked }) });
   } catch (e) {
-    alert("Lancement impossible : " + e.message);
+    signaler("La démo n'a pas pu démarrer", `${esc(e.message)}. Vérifier que le serveur tourne (<code>sudo make ui</code>) et qu'aucune autre démo n'est en cours.`);
     $("#btn-lancer").disabled = false;
     return;
   }
   $("#direct-lignes").innerHTML = "";
-  $("#direct-etat").textContent = "démarrage des nœuds…";
+  $("#direct-etat").textContent = "Démarrage des nœuds…";
   $("#voile").hidden = false;
   const console_ = [];
   const source = new EventSource("/api/flux?depuis=0");
@@ -684,31 +711,33 @@ async function lancer() {
     if (e.type === "console") { console_.push(e.texte); ligneDirect("console", e.texte); }
     if (e.type === "journal") {
       ligneDirect(e.fichier, (e.sc ? `[${e.sc}] ` : "") + (e.tache ? e.tache + "  " : "") + e.texte);
-      if (e.fichier === "injecteur") $("#direct-etat").textContent = "le simulateur rejoue le scénario…";
+      if (e.fichier === "injecteur") $("#direct-etat").textContent = "Le simulateur rejoue le scénario…";
     }
     if (e.type === "fin") {
       source.close();
-      $("#direct-etat").textContent = "terminé, préparation du rejeu…";
+      $("#direct-etat").textContent = "Terminé, préparation du rejeu…";
       try {
         const ex = await api(`/api/execution?dossier=${encodeURIComponent(e.dossier)}`);
         ex.entete = [...console_, "", ...(ex.entete || [])];
         charger(ex);
         await remplirExecutions();
+        $("#choix-execution").value = e.dossier;
       } catch (err) {
-        alert("Exécution illisible : " + err.message);
+        signaler("Exécution illisible", `${esc(err.message)}. Les journaux sont dans <code>${esc(e.dossier)}</code>.`);
       }
       $("#voile").hidden = true;
       $("#btn-lancer").disabled = false;
     }
   };
-  source.onerror = () => { $("#direct-etat").textContent = "connexion au serveur perdue…"; };
+  source.onerror = () => { $("#direct-etat").textContent = "Connexion au serveur perdue, nouvelle tentative…"; };
 }
 
 async function remplirExecutions() {
   const liste = await api("/api/executions");
   const sel = $("#choix-execution");
-  sel.innerHTML = '<option value="">une exécution passée…</option>' +
-    liste.map((x) => `<option value="${esc(x.dossier)}">${esc(x.scenario)} · ${esc(x.dossier.replace("results/", ""))} · ${esc(x.date)}</option>`).join("");
+  sel.innerHTML = '<option value="">Choisir…</option>' +
+    liste.map((x) => `<option value="${esc(x.dossier)}">${esc(x.scenario)}, le ${esc(x.date)} (${esc(x.dossier.replace("results/", ""))})</option>`).join("");
+  return liste;
 }
 
 /* ------------------------------------------------------------------ */
@@ -724,10 +753,16 @@ function brancher() {
     if (e.target.matches("select, input") || !L.ex) return;
     if (e.key === "ArrowRight") { arreterLecture(); afficher(L.k + 1); e.preventDefault(); }
     if (e.key === "ArrowLeft") { arreterLecture(); afficher(L.k - 1); e.preventDefault(); }
-    if (e.key === " ") { lecture(); e.preventDefault(); }
+    if (e.key === " " && !e.target.matches("button")) { lecture(); e.preventDefault(); }
+    if (e.key === "Home") { arreterLecture(); afficher(0); e.preventDefault(); }
+    if (e.key === "End") { arreterLecture(); afficher(L.etapes.length - 1); e.preventDefault(); }
+  });
+  $("#frise").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (b) { arreterLecture(); afficher(+b.dataset.k); }
   });
   document.querySelectorAll(".onglet").forEach((b) => b.onclick = () => {
-    document.querySelectorAll(".onglet").forEach((x) => x.classList.toggle("actif", x === b));
+    document.querySelectorAll(".onglet").forEach((x) => { x.classList.toggle("actif", x === b); x.setAttribute("aria-selected", x === b); });
     document.querySelectorAll(".panneau").forEach((p) => p.classList.toggle("actif", p.id === "onglet-" + b.dataset.onglet));
   });
   $("#chronologie").addEventListener("click", (e) => {
@@ -742,9 +777,10 @@ function brancher() {
 
 async function demarrer() {
   brancher();
+  document.body.classList.add("sans-execution");
   ["#btn-prec", "#btn-suiv", "#btn-debut", "#btn-fin"].forEach((s) => { $(s).disabled = true; });
   if (EXPORT) {
-    $("#commandes").innerHTML = '<span class="pastille">Exécution enregistrée · ' + esc(EXPORT.dossier) + "</span>";
+    $("#commandes").innerHTML = '<span class="pastille">Exécution enregistrée : ' + esc(EXPORT.dossier) + "</span>";
     charger(EXPORT);
     return;
   }
@@ -752,7 +788,7 @@ async function demarrer() {
     const [scs, etat] = await Promise.all([api("/api/scenarios"), api("/api/etat")]);
     $("#choix-scenario").innerHTML = scs.map((s) => `<option value="${esc(s.nom)}" title="${esc(s.description)}">${esc(s.nom)}</option>`).join("");
     if (!etat.root) {
-      const b = $("#badge-rt"); b.textContent = "serveur sans root : démo en SCHED_OTHER"; b.className = "pastille alerte";
+      const b = $("#badge-rt"); b.textContent = "Serveur sans root : démo en SCHED_OTHER"; b.className = "pastille alerte";
     }
     $("#choix-scenario").onchange = async () => {
       const s = await api(`/api/scenario?nom=${encodeURIComponent($("#choix-scenario").value)}`);
@@ -766,10 +802,16 @@ async function demarrer() {
       if (!e.target.value) return;
       charger(await api(`/api/execution?dossier=${encodeURIComponent(e.target.value)}`));
     };
-    await remplirExecutions();
+    const liste = await remplirExecutions();
+    /* ecran utile des l'ouverture : la derniere execution du scenario choisi */
+    const derniere = liste.find((x) => x.scenario === $("#choix-scenario").value) || liste[0];
+    if (derniere) {
+      $("#choix-execution").value = derniere.dossier;
+      charger(await api(`/api/execution?dossier=${encodeURIComponent(derniere.dossier)}`));
+    }
   } catch (e) {
     $("#titre-etape").textContent = "Serveur injoignable";
-    $("#texte-etape").innerHTML = `<p>Lancer le serveur sous WSL : <code>sudo make ui</code>, puis recharger cette page.</p><p class="petit">${esc(e.message)}</p>`;
+    $("#texte-etape").innerHTML = `<p>Lancer le serveur sous WSL avec <code>sudo make ui</code>, puis recharger cette page.</p><p>Sans WSL, ouvrir <code>ui/demo.html</code> : c'est le rejeu d'une démo enregistrée.</p><p class="petit">${esc(e.message)}</p>`;
   }
 }
 
