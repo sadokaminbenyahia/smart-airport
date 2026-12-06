@@ -541,14 +541,67 @@ Mesure : IA coupée → décision à **201 ms**, **mêmes portes** qu'avec l'IA.
 
 ### L'interface de démonstration
 
-`sudo make ui`, puis http://localhost:8080. Elle lance la démo, affiche les journaux en direct,
-puis rejoue l'exécution étape par étape avec la notion du cours de chaque étape.
+L'interface lance la démo, affiche les journaux en direct, puis rejoue l'exécution étape par
+étape. Chaque étape vient avec son explication, le temps mesuré et la notion du cours.
+
+**Lancer**
+
+1. Sous WSL, dans le dossier du projet : `sudo make ui`. Laisser ce terminal ouvert.
+2. Ouvrir http://localhost:8080.
+3. Choisir un scénario, cocher si besoin **IA coupée** ou **Un seul processus**, puis cliquer
+   **Lancer la démo**. Compter environ 15 s, ou 45 s pour `trois_vols`.
+4. Arrêter avec Ctrl+C dans le terminal.
+
+À l'ouverture, la page charge déjà la dernière exécution du scénario choisi : on peut présenter
+sans relancer. Le menu **Rejouer une exécution enregistrée** donne accès à toutes les exécutions
+de `results/`.
+
+**Ce que montre l'écran**
+
+| Zone | Ce qu'on y lit |
+|---|---|
+| Barre du haut | Scénario, ordonnancement (SCHED_FIFO ou SCHED_OTHER), nombre de processus, IA active ou coupée, bilan (décisions dans le budget, deadlines manquées) et **heure de l'aéroport** à l'étape affichée |
+| Plan des portes | Les portes (plaque bleu nuit avec le nom), la sécurité S1 avec sa file, le carrefour H. Couleur du cadre : vert libre, bleu réservée, hachures rouges hors service, pointillés porte de départ. **Le trait jaune est le chemin d'un groupe** ; celui de l'étape courante ressort, les autres sont estompés |
+| Étape | Le cœur de la présentation : nœud et tâche concernés, titre, explication avec les chiffres mesurés, encadré **Notion du cours** |
+| Messages entre les nœuds | Les messages de l'étape (EVENT, GATE_REQ, PREDICT_REQ…) animés entre SIM, A, B, C, D. Une flèche rouge en pointillés signale l'IA sans réponse (repli) |
+| Vols et correspondances | Retard, porte actuelle, correspondance, marge, risque de l'IA (barre magenta, trait au seuil 0,30), priorité dans la bande 30–49, transport du groupe |
+| Décisions | Pour chaque décision : vol, porte, risque, délai de l'événement à la décision face à son budget (400 ms ou 750 ms), tenu ou non |
+| Onglets du bas | Chronologie complète (cliquer une ligne pour aller à l'étape), tâches avec R max face à D, groupes de passagers, console |
+
+Les couleurs suivent les nœuds partout : **A bleu**, **B (IA) magenta**, **C orange**,
+**D vert d'eau**, simulateur gris. Le **jaune** marque ce qui est courant : étape, ligne de la
+chronologie, chemin.
+
+**Naviguer dans le rejeu**
+
+| Commande | Effet |
+|---|---|
+| ◀ ▶ ou flèches ← → | Étape précédente ou suivante |
+| Lecture ou barre d'espace | Défilement automatique (vitesse lente, normale, rapide) |
+| ⏮ ⏭ ou touches Début, Fin | Démarrage ou bilan |
+| Frise sous les boutons | Une case par étape, colorée selon le nœud : cliquer pour y aller |
+
+**Sans WSL** : ouvrir `ui/demo.html` (double-clic). C'est le rejeu d'une démo enregistrée, sans
+serveur et sans Internet. Pour la refaire à partir d'une autre exécution :
+`python3 ui/serveur.py --exporter results/fin/demo_1 --sortie ui/demo.html`.
+
+**En cas de problème**
+
+| Symptôme | Cause et solution |
+|---|---|
+| « Address already in use » | Un serveur tourne déjà : ouvrir directement la page, ou `sudo pkill -f ui/serveur.py` puis relancer |
+| « Serveur injoignable » dans la page | Le serveur n'est pas lancé (étape 1) |
+| Badge « SCHED_OTHER » | Lancé sans `sudo` : la démo marche, mais sans temps réel |
+| « La démo n'a pas pu démarrer », suivi de « une demonstration est deja en cours » | Une autre démo tourne : attendre sa fin |
+
+**Les fichiers**
 
 | Fichier | Rôle |
 |---|---|
-| `ui/serveur.py` | Serveur local (bibliothèque standard) : lance `run_all.sh`, diffuse les journaux en direct, relit une exécution en JSON, export autonome |
-| `ui/app.js` | Rejeu : transforme chaque ligne de journal en étape (explication, notion, messages, effet sur les portes et les groupes) |
-| `ui/index.html`, `ui/style.css` | Page : plan de l'aéroport, messages, vols, décisions, tâches |
+| `ui/serveur.py` | Serveur local (bibliothèque standard) : lance `run_all.sh`, diffuse les journaux en direct (en ignorant ceux de l'exécution précédente), relit une exécution en JSON, export autonome |
+| `ui/app.js` | Rejeu : transforme chaque ligne de journal en étape (explication, notion, messages, effet sur les portes et les groupes), dessine le plan, les messages et la frise |
+| `ui/index.html`, `ui/style.css` | Page et style : signalétique d'aéroport (bleu nuit, jaune balisage), police Bahnschrift livrée avec Windows, donc aucune ressource Internet |
+| `ui/demo.html` | Page autonome générée (données et code inclus) |
 
 ## 11. Validation et livrables
 
@@ -603,3 +656,4 @@ Fichiers : `scripts/validation.sh`, `tools/fin_rapport.py`, `tools/assembler_rap
 | Comment l'IA change-t-elle l'ordre ? | Partie 8 ; `common/bandes.h`, `node_d_passagers/passagers.c` |
 | Et si un nœud tombe ? | Partie 9 ; `common/reseau.c` |
 | Que se passe-t-il en surcharge ? | Partie 10 ; `results/m8.md` |
+| Pouvez-vous nous le montrer ? | Partie 10, « L'interface de démonstration » : `sudo make ui`, ou `ui/demo.html` sans WSL |
