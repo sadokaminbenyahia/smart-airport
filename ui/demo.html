@@ -89,7 +89,6 @@ select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #b
 /* ---------- grille ---------- */
 .grille { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(400px, 1fr); gap: 16px; padding: 14px 24px 0; align-items: start; }
 .colonne { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .carte { background: var(--blanc); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 14px 16px; min-width: 0; }
 .carte > h2 { margin-bottom: 10px; }
 .entete-carte { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -98,10 +97,7 @@ svg { width: 100%; height: auto; display: block; }
 @media (max-width: 1180px) {
   .grille { grid-template-columns: minmax(0, 1fr); }
   .colonne { display: contents; }
-  .plan { order: 1; } .etape { order: 2; } .deux { order: 3; } .decisions-carte { order: 4; }
-}
-@media (max-width: 860px) {
-  .deux { grid-template-columns: minmax(0, 1fr); }
+  .plan { order: 1; } .noeuds-carte { order: 2; } .etape { order: 3; } .vols-carte { order: 4; } .decisions-carte { order: 5; }
 }
 @media (max-width: 760px) {
   .tour { flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; position: static; }
@@ -193,20 +189,76 @@ svg { width: 100%; height: auto; display: block; }
 .frise .A { background: var(--A); } .frise .B { background: var(--B); } .frise .C { background: var(--C); }
 .frise .D { background: var(--D); } .frise .SIM { background: var(--SIM); } .frise .fin { background: var(--nuit); }
 
-/* ---------- messages ---------- */
-.noeud rect { rx: 5; stroke-width: 2; fill: var(--blanc); }
-.noeud .lettre { font-size: 21px; font-weight: 600; text-anchor: middle; }
-.noeud .role { font-family: var(--din-etroit); font-size: 12px; fill: var(--douce); text-anchor: middle; }
-.noeud.actif rect { stroke-width: 4; }
-.fleche { stroke: #cbd3d8; stroke-width: 2; fill: none; }
-.fleche.active { stroke-width: 3.5; }
-.fleche.repli { stroke: var(--ko) !important; stroke-dasharray: 6 4; }
-.msg-texte { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; text-anchor: middle;
-             paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+/* ---------- les nœuds en temps réel : chronogramme ---------- */
+.defile-x { overflow-x: auto; margin: 6px -4px 0; }
+#noeuds { min-width: 760px; }
+.note-schema { font-size: 13.5px; color: var(--douce); margin: 8px 2px 0; max-width: 110ch; }
+.fond-voie { fill: var(--blanc); }
+.fond-voie.pair { fill: #f7f9fa; }
+.voie-noeud .lettre { font-size: 25px; font-weight: 600; text-anchor: middle; }
+.voie-noeud .lettre.sim { font-size: 15px; }
+.voie-noeud .role { font-size: 14px; font-weight: 600; fill: var(--nuit); }
+.voie-noeud .detail { font-family: var(--din-etroit); font-size: 12px; fill: var(--douce); }
+.puce rect { fill: var(--blanc); stroke: #b9c3c9; stroke-width: 1.2; }
+.puce.periodique rect { stroke-dasharray: 4 2.5; }
+.puce .nom { font-size: 13px; font-weight: 600; fill: var(--nuit); text-anchor: middle; }
+.puce .dl { font-family: var(--din-etroit); font-size: 10.5px; fill: var(--douce); text-anchor: middle; }
+.puce.courant rect { fill: var(--balise); stroke: var(--nuit); stroke-width: 2; stroke-dasharray: none; }
+.puce.courant .dl { fill: var(--nuit); }
+.separateur { stroke: #c9d1d6; stroke-width: 1; stroke-dasharray: 3 4; }
+.texte-separateur { font-family: var(--din-etroit); font-size: 11.5px; fill: var(--douce);
+                    paint-order: stroke; stroke: var(--blanc); stroke-width: 6px; }
+.bord-chrono { stroke: var(--trait); stroke-width: 1; }
+.colonne-courante { fill: var(--balise-pale); }
+.curseur { fill: var(--nuit); }
+.trait-colonne { stroke: #e7ecee; stroke-width: 1; }
+.heure-colonne { font-size: 12px; font-weight: 600; fill: var(--nuit); }
+.ecart { font-family: var(--din-etroit); font-size: 11.5px; fill: var(--douce); text-anchor: middle;
+         paint-order: stroke; stroke: var(--blanc); stroke-width: 4px; }
+.ecart.long { font-weight: 600; fill: var(--encre); }
+.job { cursor: pointer; }
+.job .corps { stroke-width: 1.6; }
+.job.A .corps { fill: var(--A-pale); stroke: var(--A); } .job.B .corps { fill: var(--B-pale); stroke: var(--B); }
+.job.C .corps { fill: var(--C-pale); stroke: var(--C); } .job.D .corps { fill: var(--D-pale); stroke: var(--D); }
+.job.SIM .corps { fill: var(--SIM-pale); stroke: var(--SIM); }
+.job .l1 { font-size: 13.5px; font-weight: 600; fill: var(--nuit); text-anchor: middle; }
+.job .l2 { font-family: var(--din-etroit); font-size: 11px; fill: var(--encre); text-anchor: middle; }
+.job.courant .corps { fill: var(--balise); stroke: var(--nuit); stroke-width: 2.4; animation: signal 1.2s ease-out 1; }
+.job.futur { opacity: .32; }
+.job:hover .corps { stroke-width: 3; }
+.job .piste, .bilan-tache .piste { fill: rgba(19, 41, 75, .12); }
+.job .rempli, .bilan-tache .rempli { fill: var(--ok); }
+.job .rempli.ko, .bilan-tache .rempli.ko { fill: var(--ko); }
+.msg { fill: none; stroke-width: 2; }
+.msg.futur { opacity: .25; }
+.msg.repli { stroke-dasharray: 6 4; }
+.nom-msg { font-family: var(--din-etroit); font-size: 11px; font-weight: 600; fill: var(--encre);
+           paint-order: stroke; stroke: var(--blanc); stroke-width: 4px; }
+.nom-msg.futur { opacity: .3; }
+.croix { font-size: 15px; font-weight: 700; fill: var(--ko); text-anchor: middle; }
+.texte-repli { font-family: var(--din-etroit); font-size: 11.5px; font-weight: 600; fill: var(--ko); }
+.croix.futur, .texte-repli.futur { opacity: .3; }
+.tag-plan rect { fill: var(--balise); stroke: var(--nuit); stroke-width: 1.5; }
+.tag-plan text { font-size: 12px; font-weight: 600; fill: var(--nuit); text-anchor: middle; }
+.titre-chrono { font-size: 13px; font-weight: 600; fill: var(--nuit); }
+.attente-noeud { font-family: var(--din-etroit); font-size: 13px; fill: var(--douce); }
+.bilan-tache .nom { font-size: 13px; font-weight: 600; fill: var(--nuit); }
+.bilan-tache .valeur { font-family: var(--din-etroit); font-size: 12px; fill: var(--encre); }
+.bilan-tache .dep { font-family: var(--din-etroit); font-size: 11px; fill: var(--ok); }
+.bilan-tache .dep.ko { fill: var(--ko); font-weight: 600; }
+.pt.job { background: var(--A-pale); border-color: var(--A); }
+.pt.job-courant { background: var(--balise); border-color: var(--nuit); }
+.pt.tag-leg { background: var(--balise); border-color: var(--nuit); border-width: 1.5px; border-radius: 7px; width: 22px; }
+.trait-msg { display: inline-block; width: 24px; height: 2px; background: var(--C); position: relative; }
+.trait-msg::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--C); border-right: 0; }
+
+/* sur le plan : l'élément que change la tâche courante */
+.cible-plan .halo { fill: none; stroke: var(--balise); stroke-width: 5; }
+.cible-plan .marque-tache text { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; fill: #fff; }
 
 /* ---------- vols ---------- */
-.vol { border: 1px solid var(--trait); border-radius: 4px; padding: 9px 12px; margin-bottom: 8px; transition: border-color .3s, box-shadow .3s; }
-.vol:last-child { margin-bottom: 0; }
+#vols { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; align-items: start; }
+.vol { border: 1px solid var(--trait); border-radius: 4px; padding: 9px 12px; transition: border-color .3s, box-shadow .3s; }
 .vol.touche { border-color: var(--nuit); box-shadow: inset 4px 0 0 var(--balise); }
 .vol .ligne1 { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .vol .code { font-size: 19px; font-weight: 600; color: var(--nuit); letter-spacing: .02em; }
@@ -285,7 +337,7 @@ tr.cliquable.courant:hover td { background: var(--balise-pale); }
 .pied { text-align: center; font-size: 13.5px; color: var(--douce); padding: 0 24px 22px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .chemin, .point-direct, .porte.change .corps { animation: none; }
+  .chemin, .point-direct, .porte.change .corps, .job.courant .corps { animation: none; }
   * { transition: none !important; }
 }
 </style>
@@ -343,18 +395,28 @@ tr.cliquable.courant:hover td { background: var(--balise-pale); }
     <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
   </section>
 
-  <div class="deux">
-  <section class="carte flux-carte" aria-labelledby="t-flux">
-    <h2 id="t-flux">Messages entre les nœuds</h2>
-    <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
+  <section class="carte noeuds-carte" aria-labelledby="t-noeuds">
+    <div class="entete-carte">
+      <h2 id="t-noeuds">Les nœuds en temps réel</h2>
+      <div class="legende">
+        <span><i class="pt job"></i>tâche exécutée</span>
+        <span><i class="pt job-courant"></i>étape affichée</span>
+        <span><i class="trait-msg"></i>message</span>
+        <span><i class="pt tag-leg"></i>changé sur le plan</span>
+      </div>
+    </div>
+    <div class="defile-x">
+      <svg id="noeuds" viewBox="0 0 1000 354" role="img" aria-label="Chronogramme : les tâches de chaque nœud, les messages échangés et les temps mesurés, étape par étape"></svg>
+    </div>
+    <p class="note-schema">À gauche, les tâches de chaque nœud, par priorité décroissante, avec leur deadline D (ou leur période P).
+      À droite, une colonne par étape : la tâche qui s'exécute, les messages qu'elle envoie et, en haut, le temps réel
+      écoulé depuis l'étape précédente. Cliquer une tâche pour aller à son étape.</p>
   </section>
 
   <section class="carte vols-carte" aria-labelledby="t-vols">
     <h2 id="t-vols">Vols et correspondances</h2>
     <div id="vols"></div>
   </section>
-
-  </div>
   </div>
 
   <div class="colonne droite">
@@ -504,6 +566,14 @@ function positionsAeroport(aero) {
 /* ------------------------------------------------------------------ */
 /* Etat de l'aeroport, reconstruit en appliquant les etapes une a une  */
 /* ------------------------------------------------------------------ */
+/* ce que l'etape change sur le plan : une porte, une zone de securite ou le groupe d'un vol */
+function cibleDe(d) {
+  if (d.porte) return { porte: d.porte };
+  if (d.zone) return { zone: d.zone };
+  if (d.vol) return { vol: d.vol };
+  return null;
+}
+
 function etatInitial(ex) {
   const a = ex.aeroport;
   const etat = { portes: {}, vols: {}, zones: {}, groupes: {}, heure: null, bus_libres: 5, decision: null };
@@ -566,7 +636,7 @@ function construireEtapes(ex) {
         noeuds: ["SIM"], titre: `Événement : ${m[2]}`,
         texte: `<p>${quoi}</p><p>Le simulateur envoie le message <code>${esc(m[2])}</code> au nœud A, sur TCP, en une ligne JSON horodatée (CLOCK_MONOTONIC).</p>`,
         notion: "Le <b>simulateur</b> rejoue le scénario en temps accéléré (1 min d'aéroport = 1 s réelle), à des dates absolues : pas de dérive.",
-        fleches: [["SIM", "A", m[2]]], effet: () => {},
+        fleches: [["SIM", "A", m[2]]], evt: m[2], cible: cibleDe(d), effet: () => {},
       });
       return;
     }
@@ -592,7 +662,7 @@ function construireEtapes(ex) {
         titre: `A reçoit ${m[2]}`,
         texte: `<p><b>${TACHES.T0}</b> lit le message, le valide et l'aiguille. Temps de transit mesuré : <span class="chiffre">${fmt(m[3], 3)} ms</span>.</p><p>${suite}</p>`,
         notion: "<b>Tâche sporadique</b> : T0 se réveille à chaque événement, au plus une fois par Tmin = 20 ms. C'est la deadline la plus courte, donc la priorité la plus haute (Deadline Monotonic).",
-        fleches: fl, effet,
+        fleches: fl, cible: cibleDe(d), effet,
       });
       return;
     }
@@ -601,7 +671,7 @@ function construireEtapes(ex) {
         titre: `Alerte : ${m[1]} hors service`,
         texte: `<p><b>${TACHES.T5}</b> retire <b>${esc(m[1])}</b> des portes attribuables, dans le <b>moniteur des portes</b>.</p>`,
         notion: "<b>Deadline Monotonic</b> : T5 a D = 50 ms pour Tmin = 200 ms. Avec RM (par période), elle passerait derrière T1, T4 et T8 ; avec DM elle passe juste après T0.",
-        fleches: [], effet: (s) => { s.portes[m[1]] = { etat: "hs", vol: "" }; s.change = m[1]; },
+        fleches: [], cible: { porte: m[1] }, effet: (s) => { s.portes[m[1]] = { etat: "hs", vol: "" }; s.change = m[1]; },
       });
       return;
     }
@@ -610,7 +680,7 @@ function construireEtapes(ex) {
         titre: `${m[1]} perd sa porte ${m[2]}`,
         texte: `<p>Le vol <b>${esc(m[1])}</b> occupait <b>${esc(m[2])}</b> : il n'a plus de porte. A prévient C (<code>EVENT porte_hs</code>) pour qu'il décide d'une réaffectation.</p>`,
         notion: "A est le <b>seul propriétaire</b> des portes : C ne les modifie jamais, il les demande.",
-        fleches: [["A", "C", "EVENT porte_hs"]],
+        fleches: [["A", "C", "EVENT"]], cible: { porte: m[2] },
         effet: (s) => { const v = s.vols[m[1]]; if (v) { v.porte_actuelle = ""; v.touche = true; } },
       });
       return;
@@ -620,7 +690,7 @@ function construireEtapes(ex) {
         titre: `Porte ${m[1]} réservée pour ${m[2]}`,
         texte: `<p>C a demandé une porte (<code>GATE_REQ</code>). Un thread de <b>${TACHES.T4}</b> entre dans le moniteur et réserve <b>${esc(m[1])}</b>, la porte libre la plus proche de <b>${esc(m[3])}</b> (la porte du vol suivant), puis répond <code>GATE_ACK</code>.</p>`,
         notion: "<b>Moniteur des portes</b> : un sémaphore compte les portes libres, un mutex à héritage de priorité protège l'état. « Choisir une porte libre » et « la marquer réservée » forment une seule section critique : aucune double réservation (0 sur 1000 essais, contre 7 sans verrou).",
-        fleches: [["C", "A", "GATE_REQ"], ["A", "C", "GATE_ACK " + m[1]]],
+        fleches: [["C", "A", "GATE_REQ"], ["A", "C", "GATE_ACK " + m[1]]], cible: { porte: m[1] },
         effet: (s) => {
           for (const [n, p] of Object.entries(s.portes)) if (p.vol === m[2] && p.etat === "reservee") s.portes[n] = { etat: "libre", vol: "" };
           s.portes[m[1]] = { etat: "reservee", vol: m[2] };
@@ -635,7 +705,7 @@ function construireEtapes(ex) {
         titre: `Aucune porte libre pour ${m[1]}`,
         texte: `<p>Le moniteur n'a trouvé aucune porte libre à temps (attente bornée à 60 ms pour un vol prioritaire). A répond un refus.</p>`,
         notion: "<b>Attente bornée</b> : une tâche temps réel n'attend jamais indéfiniment une ressource.",
-        fleches: [["C", "A", "GATE_REQ"], ["A", "C", "refus"]], effet: () => {},
+        fleches: [["C", "A", "GATE_REQ"], ["A", "C", "refus"]], cible: { vol: m[1] }, effet: () => {},
       });
       return;
     }
@@ -643,7 +713,7 @@ function construireEtapes(ex) {
       ajouter(l, idx, {
         titre: `Porte ${m[1]} libérée`, texte: `<p>Le vol est parti : <b>${esc(m[1])}</b> redevient attribuable.</p>`,
         notion: "Libérer une porte fait un <b>V</b> sur le sémaphore des portes libres : un thread en attente peut la prendre.",
-        fleches: [], effet: (s) => { s.portes[m[1]] = { etat: "libre", vol: "" }; s.change = m[1]; },
+        fleches: [], cible: { porte: m[1] }, effet: (s) => { s.portes[m[1]] = { etat: "libre", vol: "" }; s.change = m[1]; },
       });
       return;
     }
@@ -654,7 +724,7 @@ function construireEtapes(ex) {
         texte: `<p><b>${TACHES.T2}</b> recalcule l'attente : ${esc(m[2])} personnes ÷ ${esc(z ? z.debit_par_min : "?")} par minute = <span class="chiffre">${fmt(m[3], 0)} min</span>, et la publie pour C.</p>
           <p>La mesure n'est prise en compte qu'à la période suivante de T2 : la décision liée à la file arrive donc environ 400 ms après l'événement (budget de 750 ms = période de T2 + deadline de T8).</p>`,
         notion: "<b>Tâche périodique</b> : T2 se réveille toutes les 500 ms à une date absolue (clock_nanosleep, TIMER_ABSTIME). Elle échantillonne la file au lieu de réagir à chaque mesure.",
-        fleches: [], effet: (s) => { s.zones[m[1]] = { ...(s.zones[m[1]] || {}), personnes: +m[2], attente: +m[3] }; },
+        fleches: [], cible: { zone: m[1] }, effet: (s) => { s.zones[m[1]] = { ...(s.zones[m[1]] || {}), personnes: +m[2], attente: +m[3] }; },
       });
       return;
     }
@@ -677,7 +747,7 @@ function construireEtapes(ex) {
           : "<b>Règle de repli</b> : l'IA n'a pas répondu dans les 200 ms. C décide seul avec une règle déterministe (plus de 20 passagers en correspondance et marge < 40 min → prioritaire). La deadline est tenue sans l'IA.",
         fleches: ia ? [["C", "B", "PREDICT_REQ"], ["B", "C", "RISK " + fmt(risque, 2)], ["C", "D", "GROUP_REQ"]]
                     : [["C", "B", "PREDICT_REQ", "repli"], ["C", "D", "GROUP_REQ"]],
-        decision: d,
+        decision: d, cible: { porte: m[3] },
         effet: (s) => {
           const v = s.vols[m[1]];
           if (v) Object.assign(v, { risque: ia ? risque : null, source: m[5], bande: +m[7], prioritaire: m[6] === "PRIORITAIRE",
@@ -694,7 +764,7 @@ function construireEtapes(ex) {
         texte: `<p><b>${TACHES.T6}</b> calcule le plus court chemin : <b>${chemin.join(" → ")}</b>, <span class="chiffre">${m[3]} m</span>, soit ${fmt(m[4], 1)} min de marche + ${fmt(m[5], 0)} min de sécurité.</p>
           <p>Le thread prend la priorité du groupe (<b>${m[6]}</b>).${m[7] ? " Plus de 400 m : le groupe <b>demande un bus</b>." : ""}</p>`,
         notion: "<b>Bande IA (30–49)</b> : le seul endroit où l'IA réordonne. Le thread prend la priorité du groupe (pthread_setschedprio) : le groupe le plus à risque calcule et obtient un bus le premier. Chemin : algorithme de Dijkstra sur le graphe des portes.",
-        fleches: [], effet: (s) => {
+        fleches: [], cible: { vol: m[1] }, effet: (s) => {
           s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), chemin, distance: +m[3], bande: +m[6], transport: m[7] ? "demande un bus" : "à pied" };
         },
       });
@@ -706,7 +776,7 @@ function construireEtapes(ex) {
         titre: `${m[1]} attend un bus`,
         texte: `<p>Le groupe attend un bus sur le <b>sémaphore des bus</b>, au plus jusqu'à ${esc(m[3])} (après, un bus ne servirait plus à rien).</p>`,
         notion: "<b>Sémaphore compteur</b> (5 bus). Quand un bus se libère (sem_post), le noyau réveille le thread en attente <b>le plus prioritaire</b>, donc le groupe le plus à risque ; à priorité égale, le premier arrivé.",
-        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: "attend un bus" }; },
+        fleches: [], cible: { vol: m[1] }, effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: "attend un bus" }; },
       });
       return;
     }
@@ -724,7 +794,7 @@ function construireEtapes(ex) {
         notion: autres.length
           ? "<b>Réveil par priorité</b> : sur un sémaphore POSIX, le thread en attente le plus prioritaire (SCHED_FIFO) passe en premier. En ordre fixe (tous à 40), ce serait le premier arrivé : l'IA change qui attrape sa correspondance."
           : "Opération <b>P</b> sur le sémaphore des bus : jamais plus de 5 groupes transportés à la fois.",
-        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: `bus ${m[2]}` }; s.bus_libres -= 1; },
+        fleches: [], cible: { vol: m[1] }, effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: `bus ${m[2]}` }; s.bus_libres -= 1; },
       });
       return;
     }
@@ -734,7 +804,7 @@ function construireEtapes(ex) {
         titre: `Pas de bus pour ${m[1]}`,
         texte: `<p>Aucun bus ne s'est libéré avant ${esc(m[2])} : le groupe marchera.</p>`,
         notion: "<b>Attente bornée</b> : l'attente d'un bus s'arrête à la dernière heure où il serait utile.",
-        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: "à pied (pas de bus)" }; },
+        fleches: [], cible: { vol: m[1] }, effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), transport: "à pied (pas de bus)" }; },
       });
       return;
     }
@@ -755,7 +825,7 @@ function construireEtapes(ex) {
         texte: `<p><b>${TACHES.T7}</b> envoie au groupe :</p><p style="font-style:italic">« ${esc(m[3].trim())} »</p>
           <p>Correspondance : <span class="${tenue ? "etat-ok" : "etat-ko"}">${tenue ? "tenue ✓" : "MANQUÉE ✗"}</span>${ms ? ` · événement → notification : <span class="chiffre">${fmt(ms[1], 1)} ms</span>` : ""}</p>`,
         notion: "Fin de la chaîne : <b>événement → T0 → T8 (porte, IA) → T6 → T7</b>, en quelques millisecondes, sous les deadlines.",
-        fleches: [], effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), statut: tenue ? "tenue" : "manquée" }; },
+        fleches: [], cible: { vol: m[1] }, effet: (s) => { s.groupes[m[1]] = { ...(s.groupes[m[1]] || {}), statut: tenue ? "tenue" : "manquée" }; },
       });
       return;
     }
@@ -861,75 +931,333 @@ function dessinerCarte(ex, etat, etape) {
     texteSvg(pg, x, y - 10, n, "nom");
     texteSvg(pg, x, y + 18, info.length > 16 ? info.slice(0, 15) + "…" : info, "info");
   }
+
+  /* l'element que la tache courante change, avec la tache qui l'a change :
+     le chronogramme des noeuds porte la meme etiquette jaune */
+  const c = etape && !etape.fin && etape.cible;
+  if (!c) return;
+  let id = c.porte || c.zone || null;
+  if (!id && c.vol) id = Object.keys(etat.portes).find((n) => etat.portes[n].vol === c.vol) || (etat.vols[c.vol] || {}).porte_actuelle;
+  if (!id || !pos[id]) return;
+  const [x, y] = pos[id];
+  const zone = !!(etat.zones[id] || /^S\d+$/.test(id));
+  const [w, h] = zone ? [166, 96] : [114, 74];
+  const n = etape.noeuds[0];
+  const cg = el("g", { class: "cible-plan" }, svg);
+  el("rect", { x: x - w / 2, y: y + 1 - h / 2, width: w, height: h, rx: 9, class: "halo" }, cg);
+  const txt = n === "SIM" ? "simulateur" : `${etape.tache} (nœud ${n})`;
+  const marque = el("g", { class: "marque-tache" }, cg);
+  const fond = el("rect", { x: 0, y: y + 1 - h / 2 - 12, height: 21, rx: 3, fill: `var(--${n})` }, marque);
+  const t = texteSvg(marque, 0, y + 1 - h / 2 + 3, txt, "");
+  const tw = (t.getComputedTextLength() || txt.length * 7) + 16;
+  const gx = Math.min(x + w / 2 - tw + 6, 996 - tw);
+  fond.setAttribute("x", gx); fond.setAttribute("width", tw);
+  t.setAttribute("x", gx + 8);
 }
 
-const NOEUDS_FLUX = {
-  SIM: { x: 45, y: 125, role: "simulateur" }, A: { x: 178, y: 125, role: "vols, portes" },
-  C: { x: 362, y: 125, role: "décision" }, B: { x: 508, y: 40, role: "IA (Python)" },
-  D: { x: 508, y: 210, role: "passagers" },
+/* ------------------------------------------------------------------ */
+/* Les noeuds en temps reel : chronogramme                             */
+/* Une ligne par noeud (ses taches, leur deadline), une colonne par    */
+/* etape (la tache qui s'execute, les messages, le temps mesure).      */
+/* ------------------------------------------------------------------ */
+const VOIES = [
+  { n: "SIM", h: 46, role: "simulateur" },
+  { sep: "rt", h: 16 },
+  { n: "A", h: 62, role: "vols, portes" },
+  { n: "C", h: 62, role: "décision" },
+  { n: "D", h: 62, role: "passagers" },
+  { sep: "ia", h: 16 },
+  { n: "B", h: 50, role: "IA, conseil" },
+];
+const NV = { haut: 34, x0: 362, x1: 990, puce: 36, ecartPuce: 3, xPuces: 152, fenetre: 8 };
+const MILIEU = {}, SEPARATEURS = [];
+let HAUTEUR_NOEUDS = NV.haut;
+VOIES.forEach((v) => {
+  if (v.sep) SEPARATEURS.push({ ...v, y: HAUTEUR_NOEUDS + v.h / 2 });
+  else MILIEU[v.n] = HAUTEUR_NOEUDS + v.h / 2;
+  v.y0 = HAUTEUR_NOEUDS;
+  HAUTEUR_NOEUDS += v.h;
+});
+HAUTEUR_NOEUDS += 6;
+
+const TACHES_DEFAUT = {     /* si le resume des taches manque : l'architecture du projet */
+  A: [["T0", 85, "sporadique", 20, 20], ["T5", 80, "sporadique", 200, 50], ["T1", 75, "périodique", 100, 100],
+      ["T4", 74, "sporadique", 100, 100], ["T9", 10, "périodique", 1000, 1000]],
+  C: [["T8", 70, "sporadique", 100, 250], ["T9", 10, "périodique", 1000, 1000]],
+  D: [["T2", 55, "périodique", 500, 500], ["T6", 40, "sporadique", 100, 300], ["T7", 40, "sporadique", 100, 500],
+      ["T9", 10, "périodique", 1000, 1000]],
 };
-const DEMI_L = 38, DEMI_H = 25;
-const LIENS = [["SIM", "A"], ["A", "C"], ["C", "A"], ["C", "B"], ["B", "C"], ["C", "D"], ["A", "D"]];
 
-function geometrie(a, b) {
-  const p = NOEUDS_FLUX[a], q = NOEUDS_FLUX[b];
-  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy);
-  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;                /* normale : aller et retour separes */
-  const bord = (u, v) => Math.min(DEMI_L / Math.max(Math.abs(u), 1e-6), DEMI_H / Math.max(Math.abs(v), 1e-6)) + 3;
-  const r = bord(ux, uy);
-  return { p, q, ux, uy, nx, ny, x1: p.x + ux * r + nx * 7, y1: p.y + uy * r + ny * 7,
-           x2: q.x - ux * r + nx * 7, y2: q.y - uy * r + ny * 7 };
-}
-function cheminFleche(a, b) {
-  const g = geometrie(a, b);
-  if (a === "A" && b === "D") return `M ${g.p.x + 8} ${g.p.y + DEMI_H + 2} Q ${g.p.x + 30} ${g.q.y} ${g.q.x - DEMI_L - 3} ${g.q.y + 6}`;
-  return `M ${g.x1} ${g.y1} L ${g.x2} ${g.y2}`;
-}
-function positionEtiquette(a, b) {
-  const g = geometrie(a, b);
-  if (a === "A" && b === "D") return [g.p.x + 92, g.q.y + 22];
-  const mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2;
-  return [mx + g.nx * 15, my + g.ny * 15 + 4];
+function tachesParNoeud(ex) {
+  const par = { A: [], C: [], D: [] };
+  if (ex.taches.length) {
+    ex.taches.forEach((t) => {
+      const n = t["Nœud"], m = /^(T\d+)(?:\s*\((.+)\))?/.exec(t["Tâche"] || "");
+      if (!par[n] || !m) return;
+      par[n].push({ nom: m[1], pool: m[2] || "", prio: +t["Prio"], type: t["Type"], p: +t["P ou Tmin (ms)"],
+                    d: +t["D (ms)"], rmax: parseFloat(t["R max (ms)"]), dep: parseInt(t["Dépassements"], 10) || 0,
+                    role: t["Rôle"] || "", activations: t["Activations"] });
+    });
+  } else {
+    for (const [n, l] of Object.entries(TACHES_DEFAUT))
+      par[n] = l.map(([nom, prio, type, p, d]) => ({ nom, prio, type, p, d, rmax: NaN, dep: 0, pool: "", role: "" }));
+  }
+  for (const n of Object.keys(par)) par[n].sort((a, b) => b.prio - a.prio);
+  return par;
 }
 
-function dessinerFlux(etape) {
-  const svg = $("#flux");
+function ecart(ms) {
+  if (ms < 1) return `+${fmt(ms, 2)} ms`;
+  if (ms < 1000) return `+${fmt(ms, 1)} ms`;
+  return `+${fmt(ms / 1000, 1)} s`;
+}
+const EVT_COURT = { FLIGHT_DELAY: "retard", GATE_DOWN: "panne", QUEUE_LEVEL: "file", GATE_RELEASE: "libère" };
+
+function titreSvg(parent, txt) { const t = el("title", {}, parent); t.textContent = txt; }
+
+function dessinerNoeuds(ex, etapes, k, etat) {
+  const svg = $("#noeuds");
   svg.innerHTML = "";
+  const taches = L.taches;
+  const e = etapes[k];
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const defs = el("defs", {}, svg);
   const css = getComputedStyle(document.documentElement);
-  const teinte = (v) => css.getPropertyValue(v).trim();
-  for (const [n, couleur] of [["gris", "#cbd3d8"], ["A", teinte("--A")], ["B", teinte("--B")], ["C", teinte("--C")], ["D", teinte("--D")], ["SIM", teinte("--SIM")], ["rouge", teinte("--ko")]]) {
-    const m = el("marker", { id: `pointe-${n}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
-    el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: couleur }, m);
+  for (const n of ["A", "B", "C", "D", "SIM", "ko"]) {
+    const m = el("marker", { id: `fl-${n}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: css.getPropertyValue(`--${n}`).trim() }, m);
   }
-  const actives = new Map((etape?.fleches || []).map((f, k) => [`${f[0]}>${f[1]}`, { f, k }]));
-  for (const [a, b] of LIENS) {
-    const act = actives.get(`${a}>${b}`);
-    const repli = act && act.f[3] === "repli";
-    const couleur = repli ? "rouge" : a;
-    const attrs = { d: cheminFleche(a, b), class: `fleche${act ? " active" : ""}${repli ? " repli" : ""}`,
-                    "marker-end": `url(#pointe-${act ? couleur : "gris"})` };
-    if (act && !repli) attrs.style = `stroke: var(--${a})`;
-    el("path", attrs, svg);
-  }
-  const actifs = new Set((etape?.noeuds || []).concat((etape?.fleches || []).flatMap((f) => [f[0], f[1]])));
-  for (const [n, p] of Object.entries(NOEUDS_FLUX)) {
-    const g = el("g", { class: `noeud${actifs.has(n) ? " actif" : ""}` }, svg);
-    el("rect", { x: p.x - DEMI_L, y: p.y - DEMI_H, width: 2 * DEMI_L, height: 2 * DEMI_H, stroke: `var(--${n})` }, g);
-    const t = texteSvg(g, p.x, p.y + 1, n === "SIM" ? "SIM" : n, "lettre"); t.setAttribute("fill", `var(--${n})`);
-    texteSvg(g, p.x, p.y + 16, p.role, "role");
-  }
-  /* messages : etiquette et point qui parcourt la fleche, l'un apres l'autre */
-  (etape?.fleches || []).forEach(([a, b, nom, mode], k) => {
-    const d = cheminFleche(a, b);
-    const [lx, ly] = positionEtiquette(a, b);
-    const t = texteSvg(svg, lx, ly, mode === "repli" ? "pas de réponse (200 ms)" : nom, "msg-texte");
-    t.setAttribute("fill", mode === "repli" ? "var(--ko)" : `var(--${a})`);
-    const point = el("circle", { r: 6, fill: mode === "repli" ? "var(--ko)" : `var(--${a})`, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
-    const anim = el("animateMotion", { dur: "0.9s", begin: `${0.15 + k * 0.7}s`, fill: "freeze", path: d }, point);
-    el("set", { attributeName: "opacity", to: 1, begin: `${0.15 + k * 0.7}s` }, point);
-    void anim;
+
+  /* ---- lignes des noeuds : nom, role, etat des ressources, taches ---- */
+  const libres = Object.values(etat.portes).filter((p) => p.etat === "libre").length;
+  const details = {
+    SIM: "1 min d'aéroport = 1 s",
+    A: `${libres} porte${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}`,
+    C: "IA : 200 ms au plus",
+    D: `${etat.bus_libres} bus libre${etat.bus_libres > 1 ? "s" : ""} sur 5`,
+    B: "Python, port 5001",
+  };
+  const enCours = e && !e.fin && k > 0 ? `${e.noeuds[0]}:${e.tache}` : "";
+  VOIES.forEach((v, j) => {
+    if (v.sep) return;
+    const y = MILIEU[v.n];
+    const g = el("g", { class: `voie-noeud ${v.n}` }, svg);
+    el("rect", { x: 0, y: v.y0, width: 1000, height: v.h, class: j % 2 ? "fond-voie" : "fond-voie pair" }, g);
+    el("rect", { x: 0, y: v.y0 + 3, width: 5, height: v.h - 6, rx: 2, fill: `var(--${v.n})` }, g);
+    const lettre = texteSvg(g, 26, y + (v.n === "SIM" ? 5 : 8), v.n, v.n === "SIM" ? "lettre sim" : "lettre");
+    lettre.setAttribute("fill", `var(--${v.n})`);
+    texteSvg(g, 50, y - 3, v.role, "role");
+    texteSvg(g, 50, y + 13, details[v.n], "detail");
+    (taches[v.n] || []).slice(0, 5).forEach((t, i) => {
+      const x = NV.xPuces + i * (NV.puce + NV.ecartPuce);
+      const courant = enCours === `${v.n}:${t.nom}`;
+      const pg = el("g", { class: `puce${courant ? " courant" : ""}${t.type === "périodique" ? " periodique" : ""}` }, g);
+      el("rect", { x, y: y - 18, width: NV.puce, height: 36, rx: 3 }, pg);
+      texteSvg(pg, x + NV.puce / 2, y - 3, t.nom, "nom");
+      texteSvg(pg, x + NV.puce / 2, y + 11, `${t.type === "périodique" ? "P" : "D"} ${t.type === "périodique" ? t.p : t.d}`, "dl");
+      titreSvg(pg, `${t.nom}${t.pool ? " (" + t.pool + ")" : ""}, ${t.role || t.type} : ${t.type}, priorité ${t.prio}, `
+        + `${t.type === "périodique" ? `période ${t.p} ms, ` : ""}deadline ${t.d} ms`
+        + (isNaN(t.rmax) ? "" : `. Pire temps de réponse de l'exécution : ${fmt(t.rmax, 3)} ms, ${t.dep} dépassement${t.dep > 1 ? "s" : ""}.`));
+    });
   });
+  SEPARATEURS.forEach((s) => {
+    el("line", { x1: 0, x2: 1000, y1: s.y, y2: s.y, class: "separateur" }, svg);
+    const txt = s.sep === "rt"
+      ? `Nœuds temps réel : C/POSIX, ${ex.temps_reel ? "SCHED_FIFO" : "SCHED_OTHER"} sur le cœur 0${ex.processus === "reparti" ? ", reliés par TCP" : ", un seul processus"}`
+      : "Hors temps réel : l'IA conseille, C ne l'attend jamais plus de 200 ms";
+    texteSvg(svg, 12, s.y + 4, txt, "texte-separateur");
+  });
+  el("line", { x1: NV.x0 - 8, x2: NV.x0 - 8, y1: NV.haut - 2, y2: HAUTEUR_NOEUDS - 6, class: "bord-chrono" }, svg);
+
+  if (!e) return;
+  if (k === 0) return chronoDemarrage(svg, ex);
+  if (e.fin) return chronoBilan(svg, ex, taches);
+
+  /* ---- fenetre d'etapes autour de l'etape courante ---- */
+  const premiere = 1, derniere = etapes.length - 2;
+  let debut = Math.max(premiere, Math.min(k - 5, derniere - NV.fenetre + 1));
+  const fin = Math.min(derniere, debut + NV.fenetre - 1);
+  const ia = (s) => (s.fleches || []).some((f) => f[1] === "B");
+  const poids = [];
+  for (let j = debut; j <= fin; j++) poids.push(ia(etapes[j]) ? 1.9 : 1);
+  const unite = (NV.x1 - NV.x0) / poids.reduce((a, b) => a + b, 0);
+  const colonnes = [];
+  let x = NV.x0;
+  for (let j = debut; j <= fin; j++) {
+    const w = poids[j - debut] * unite;
+    const s = etapes[j];
+    const n = s.noeuds[0];
+    const largeIA = ia(s);
+    const bw = largeIA ? w - 16 : Math.min(w - 14, 78);
+    colonnes.push({ k: j, s, n, x0: x, x1: x + w, cx: x + w / 2, w, bx: x + w / 2, by: MILIEU[n], bw, bh: n === "SIM" ? 32 : 38, ia: largeIA });
+    x += w;
+  }
+
+  /* colonne courante, separations, heures et ecarts de temps */
+  const cour = colonnes.find((c) => c.k === k);
+  if (cour) {
+    el("rect", { x: cour.x0 + 1, y: NV.haut - 4, width: cour.w - 2, height: HAUTEUR_NOEUDS - NV.haut - 2, class: "colonne-courante" }, svg);
+    el("path", { d: `M ${cour.cx - 7} ${NV.haut - 4} L ${cour.cx + 7} ${NV.haut - 4} L ${cour.cx} ${NV.haut + 4} z`, class: "curseur" }, svg);
+  }
+  colonnes.forEach((c, i) => {
+    if (i > 0) el("line", { x1: c.x0, x2: c.x0, y1: NV.haut, y2: HAUTEUR_NOEUDS - 6, class: "trait-colonne" }, svg);
+    const prec = colonnes[i - 1];
+    if (!prec || prec.s.sc !== c.s.sc) texteSvg(svg, c.x0 + 4, 13, c.s.sc || "", "heure-colonne");
+    if (prec && c.s.t != null && prec.s.t != null) {
+      const ms = c.s.t - prec.s.t;
+      const t = texteSvg(svg, c.x0, 28, ecart(ms), `ecart${ms >= 1000 ? " long" : ""}`);
+      titreSvg(t, `${fmt(ms, 3)} ms entre ces deux étapes (CLOCK_MONOTONIC)`);
+    }
+  });
+  if (debut > premiere) texteSvg(svg, NV.x0 - 2, 28, "…", "ecart");
+
+  /* boites des taches */
+  const etatCol = (c) => (c.k < k ? "passe" : c.k === k ? "courant" : "futur");
+  const fleches = [];
+  colonnes.forEach((c, i) => {
+    const s = c.s, n = c.n;
+    const g = el("g", { class: `job ${n} ${etatCol(c)}`, "data-k": c.k }, svg);
+    titreSvg(g, `Étape ${c.k} : ${s.titre}${s.t != null ? `, t = ${fmt(s.t, 1)} ms` : ""}`);
+    const info = (taches[n] || []).find((t) => t.nom === s.tache);
+    let l1 = s.tache, l2 = info ? `D ${info.d} ms` : "", mesure = null;
+    if (n === "SIM") { l1 = EVT_COURT[s.evt] || "événement"; l2 = s.sc || ""; }
+    if (s.tache === "T8" && s.decision && s.decision.r_t8 != null) {
+      const d = info ? info.d : 250;
+      mesure = { val: s.decision.r_t8, max: d };
+      l2 = `${fmt(s.decision.r_t8, 1)} / ${d} ms`;
+    }
+    const x0 = c.bx - c.bw / 2, y0 = c.by - c.bh / 2;
+    el("rect", { x: x0, y: y0, width: c.bw, height: c.bh, rx: 4, class: "corps" }, g);
+    texteSvg(g, c.bx, c.by - (l2 ? 3 : -4), l1, "l1");
+    if (l2) texteSvg(g, c.bx, c.by + 11, l2, "l2");
+    if (mesure) {
+      const lw = c.bw - 12, r = Math.min(1, mesure.val / mesure.max);
+      el("rect", { x: x0 + 6, y: y0 + c.bh - 6, width: lw, height: 3, rx: 1.5, class: "piste" }, g);
+      el("rect", { x: x0 + 6, y: y0 + c.bh - 6, width: Math.max(2, lw * r), height: 3, rx: 1.5,
+                   class: mesure.val > mesure.max ? "rempli ko" : "rempli" }, g);
+    }
+
+    /* aller-retour avec l'IA, dans la colonne de la decision */
+    const suivante = colonnes[i + 1];
+    let depart = [c.bx + c.bw / 2, c.by];
+    (s.fleches || []).forEach(([a, b, nom, mode]) => {
+      if (b === "B") {
+        const yB = MILIEU.B, xA = c.cx - 14;
+        if (mode === "repli") {
+          fleches.push({ c, a, b, nom, mode, d: `M ${xA} ${c.by + c.bh / 2} L ${xA} ${yB - 10}`, lx: xA - 6, ly: (c.by + yB) / 2, ancre: "end" });
+          texteSvg(svg, xA, yB + 5, "✗", `croix ${etatCol(c)}`);
+          texteSvg(svg, xA + 12, yB + 5, "pas de réponse en 200 ms", `texte-repli ${etatCol(c)}`);
+        } else {
+          fleches.push({ c, a, b, nom, d: `M ${xA} ${c.by + c.bh / 2} L ${xA} ${yB - 15}`, lx: xA - 6, ly: (c.by + yB) / 2 - 8, ancre: "end" });
+          const gb = el("g", { class: `job B ${etatCol(c)}`, "data-k": c.k }, svg);
+          const wB = Math.min(c.w * 0.62, 92);
+          el("rect", { x: c.cx - wB / 2, y: yB - 15, width: wB, height: 30, rx: 4, class: "corps" }, gb);
+          const att = s.decision && s.decision.attente_ia_ms;
+          texteSvg(gb, c.cx, yB + 5, att != null ? `${fmt(att, 1)} / 200 ms` : "prédiction", "l2");
+          titreSvg(gb, `B prédit le risque. C a attendu ${att != null ? fmt(att, 1) + " ms" : "la réponse"} (au plus 200 ms, sem_clockwait).`);
+        }
+        return;
+      }
+      if (a === "B") {
+        const xR = c.cx + 14;
+        fleches.push({ c, a, b, nom, d: `M ${xR} ${MILIEU.B - 15} L ${xR} ${c.by + c.bh / 2}`, lx: xR + 6, ly: (c.by + MILIEU.B) / 2 + 8, ancre: "start" });
+        return;
+      }
+      if (a === n) {                                     /* message envoye par la tache */
+        /* vers la boite suivante si c'est elle qui traite le message, sinon jusqu'au bord de la colonne */
+        let deb = depart, fin, bord = false;
+        const sens = MILIEU[b] > c.by ? 1 : -1;
+        if (suivante && suivante.n === b && suivante.k === c.k + 1) fin = [suivante.bx - suivante.bw / 2, suivante.by];
+        else {
+          deb = [c.bx + c.bw * 0.22, c.by + sens * c.bh / 2];
+          fin = [c.x1 - 3, MILIEU[b] - sens * 12];
+          bord = true;
+        }
+        /* le nom reste dans la colonne de l'etape : a gauche du trait s'il s'arrete au bord */
+        fleches.push({ c, a, b, nom, d: `M ${deb[0]} ${deb[1]} L ${fin[0]} ${fin[1]}`,
+                       lx: (deb[0] + fin[0]) / 2 + (bord ? -5 : 5), ly: (deb[1] + fin[1]) / 2 + (bord ? 4 : -4),
+                       ancre: bord ? "end" : "start", sansNom: a === "SIM" });
+        return;
+      }
+      if (b === n) {                                     /* message recu par la tache */
+        const sens = MILIEU[a] > c.by ? 1 : -1;
+        const deb = [c.x0 + 3, MILIEU[a] - sens * 12], fin = [c.bx - c.bw * 0.22, c.by + sens * c.bh / 2];
+        fleches.push({ c, a, b, nom, d: `M ${deb[0]} ${deb[1]} L ${fin[0]} ${fin[1]}`,
+                       lx: (deb[0] + fin[0]) / 2 + 6, ly: (deb[1] + fin[1]) / 2 + 4, ancre: "start" });
+      }
+    });
+
+    /* ce que la tache change sur le plan */
+    if (c.k === k && s.cible) {
+      const id = s.cible.porte || s.cible.zone || s.cible.vol;
+      const tw = id.length * 7.4 + 14;
+      const ty = n === "SIM" ? c.by + c.bh / 2 + 9 : c.by - c.bh / 2 - 9;
+      const tg = el("g", { class: "tag-plan" }, svg);
+      el("rect", { x: c.bx + c.bw / 2 - tw + 6, y: ty - 9, width: tw, height: 18, rx: 9 }, tg);
+      texteSvg(tg, c.bx + c.bw / 2 - tw / 2 + 6, ty + 4.5, id, "");
+      titreSvg(tg, `Sur le plan : ${id}`);
+    }
+  });
+
+  /* messages : trait, nom, et point anime pour l'etape courante */
+  let ordre = 0;
+  fleches.forEach((f) => {
+    const st = etatCol(f.c);
+    const couleur = f.mode === "repli" ? "ko" : f.a;
+    const p = el("path", { d: f.d, class: `msg ${st}${f.mode === "repli" ? " repli" : ""}`, "marker-end": `url(#fl-${couleur})` }, svg);
+    p.style.stroke = `var(--${couleur})`;
+    if (!f.sansNom) {
+      const t = texteSvg(svg, f.lx, f.ly, f.mode === "repli" ? "PREDICT_REQ" : f.nom, `nom-msg ${st}`);
+      t.setAttribute("text-anchor", f.ancre);
+    }
+    if (st === "courant" && !reduit) {
+      const point = el("circle", { r: 5, fill: `var(--${couleur})`, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
+      el("animateMotion", { dur: "0.7s", begin: `${0.15 + ordre * 0.55}s`, fill: "freeze", path: f.d }, point);
+      el("set", { attributeName: "opacity", to: 1, begin: `${0.15 + ordre * 0.55}s` }, point);
+      ordre += 1;
+    }
+  });
+  /* les boites passent au-dessus des traits */
+  svg.querySelectorAll("g.job, g.tag-plan").forEach((g) => svg.appendChild(g));
+}
+
+function chronoDemarrage(svg, ex) {
+  const un = ex.processus !== "reparti";
+  const etats = {
+    SIM: "prêt à rejouer le scénario",
+    A: "attend le simulateur sur le port 5000",
+    C: un ? "même processus que A et D" : "relié à A et D, et à l'IA",
+    D: un ? "même processus que A et C" : "relié à A et C",
+    B: ex.ia_coupee ? "IA coupée : ne répondra pas dans les 200 ms" : "modèle chargé, répond aux prédictions",
+  };
+  for (const [n, txt] of Object.entries(etats)) texteSvg(svg, NV.x0 + 6, MILIEU[n] + 5, txt, "attente-noeud");
+  texteSvg(svg, NV.x0 + 6, 22, "Avant le premier événement", "titre-chrono");
+}
+
+function chronoBilan(svg, ex, taches) {
+  texteSvg(svg, NV.x0 + 6, 22, "Bilan : pire temps de réponse de chaque tâche face à sa deadline", "titre-chrono");
+  const cellule = (NV.x1 - NV.x0) / 5;
+  for (const n of ["A", "C", "D"]) {
+    (taches[n] || []).slice(0, 5).forEach((t, i) => {
+      const x = NV.x0 + i * cellule + 4, y = MILIEU[n];
+      const g = el("g", { class: "bilan-tache" }, svg);
+      texteSvg(g, x, y - 8, t.nom, "nom");
+      const r = isNaN(t.rmax) ? null : t.rmax;
+      texteSvg(g, x + 26, y - 8, r == null ? `D ${t.d} ms` : `${fmt(r, r < 1 ? 2 : 1)} / ${t.d} ms`, "valeur");
+      const lw = cellule - 16;
+      el("rect", { x, y: y + 2, width: lw, height: 6, rx: 3, class: "piste" }, g);
+      if (r != null) el("rect", { x, y: y + 2, width: Math.max(2, lw * Math.min(1, r / t.d)), height: 6, rx: 3, class: t.dep ? "rempli ko" : "rempli" }, g);
+      texteSvg(g, x, y + 22, t.dep ? `${t.dep} dépassement${t.dep > 1 ? "s" : ""}` : "aucun dépassement", t.dep ? "dep ko" : "dep");
+      titreSvg(g, `${t.nom} : R max ${r == null ? "inconnu" : fmt(r, 3) + " ms"}, deadline ${t.d} ms, ${t.activations || "?"} activations`);
+    });
+  }
+  const evts = ex.lignes.filter((l) => l.noeud === "SIM" && /^envoie /.test(l.texte)).length;
+  texteSvg(svg, NV.x0 + 6, MILIEU.SIM + 5, `${evts} événement${evts > 1 ? "s" : ""} envoyé${evts > 1 ? "s" : ""}`, "attente-noeud");
+  const iaOk = ex.decisions.filter((d) => d.source === "IA");
+  const pire = iaOk.reduce((m, d) => Math.max(m, d.attente_ia_ms ?? 0), 0);
+  texteSvg(svg, NV.x0 + 6, MILIEU.B + 5, iaOk.length
+    ? `${iaOk.length} prédiction${iaOk.length > 1 ? "s" : ""}, la plus lente en ${fmt(pire, 1)} ms sur 200`
+    : "aucune réponse dans les 200 ms : C a décidé avec la règle de repli", "attente-noeud");
 }
 
 function dessinerVols(etat) {
@@ -1026,7 +1354,7 @@ function dessinerGroupes(ex) {
 /* ------------------------------------------------------------------ */
 /* Lecteur                                                             */
 /* ------------------------------------------------------------------ */
-const L = { ex: null, etapes: [], k: 0, minuterie: null };
+const L = { ex: null, etapes: [], taches: {}, k: 0, minuterie: null };
 
 function etatA(k) {
   const s = etatInitial(L.ex);
@@ -1054,7 +1382,7 @@ function afficher(k) {
     b.classList.toggle("courant", j === L.k);
   });
   dessinerCarte(L.ex, s, e);
-  dessinerFlux(e);
+  dessinerNoeuds(L.ex, L.etapes, L.k, s);
   dessinerVols(s);
   dessinerDecisions(L.ex, e.fin ? Infinity : (e.t ?? null));
   dessinerChronologie(L.ex, L.etapes, L.k);
@@ -1084,6 +1412,7 @@ function charger(ex) {
   document.body.classList.remove("sans-execution");
   L.ex = ex;
   L.etapes = construireEtapes(ex);
+  L.taches = tachesParNoeud(ex);
   $("#nom-scenario").textContent = ex.scenario.nom;
   $("#description-scenario").textContent = ex.scenario.description || "";
   const rt = $("#badge-rt"); rt.textContent = ex.temps_reel ? "SCHED_FIFO sur le cœur 0" : "SCHED_OTHER (sans root)"; rt.className = `pastille ${ex.temps_reel ? "ok" : "alerte"}`;
@@ -1185,6 +1514,10 @@ function brancher() {
     if (e.key === " " && !e.target.matches("button")) { lecture(); e.preventDefault(); }
     if (e.key === "Home") { arreterLecture(); afficher(0); e.preventDefault(); }
     if (e.key === "End") { arreterLecture(); afficher(L.etapes.length - 1); e.preventDefault(); }
+  });
+  $("#noeuds").addEventListener("click", (e) => {
+    const g = e.target.closest("g[data-k]");
+    if (g) { arreterLecture(); afficher(+g.dataset.k); }
   });
   $("#frise").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-k]");

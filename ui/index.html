@@ -59,18 +59,28 @@
     <svg id="carte" viewBox="0 0 1000 430" role="img" aria-label="Plan des portes, du contrôle de sécurité et du chemin des groupes"></svg>
   </section>
 
-  <div class="deux">
-  <section class="carte flux-carte" aria-labelledby="t-flux">
-    <h2 id="t-flux">Messages entre les nœuds</h2>
-    <svg id="flux" viewBox="0 0 560 250" role="img" aria-label="Messages échangés entre le simulateur et les nœuds A, B, C, D"></svg>
+  <section class="carte noeuds-carte" aria-labelledby="t-noeuds">
+    <div class="entete-carte">
+      <h2 id="t-noeuds">Les nœuds en temps réel</h2>
+      <div class="legende">
+        <span><i class="pt job"></i>tâche exécutée</span>
+        <span><i class="pt job-courant"></i>étape affichée</span>
+        <span><i class="trait-msg"></i>message</span>
+        <span><i class="pt tag-leg"></i>changé sur le plan</span>
+      </div>
+    </div>
+    <div class="defile-x">
+      <svg id="noeuds" viewBox="0 0 1000 354" role="img" aria-label="Chronogramme : les tâches de chaque nœud, les messages échangés et les temps mesurés, étape par étape"></svg>
+    </div>
+    <p class="note-schema">À gauche, les tâches de chaque nœud, par priorité décroissante, avec leur deadline D (ou leur période P).
+      À droite, une colonne par étape : la tâche qui s'exécute, les messages qu'elle envoie et, en haut, le temps réel
+      écoulé depuis l'étape précédente. Cliquer une tâche pour aller à son étape.</p>
   </section>
 
   <section class="carte vols-carte" aria-labelledby="t-vols">
     <h2 id="t-vols">Vols et correspondances</h2>
     <div id="vols"></div>
   </section>
-
-  </div>
   </div>
 
   <div class="colonne droite">

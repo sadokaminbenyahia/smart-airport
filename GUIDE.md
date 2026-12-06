@@ -561,16 +561,16 @@ de `results/`.
 | Zone | Ce qu'on y lit |
 |---|---|
 | Barre du haut | Scénario, ordonnancement (SCHED_FIFO ou SCHED_OTHER), nombre de processus, IA active ou coupée, bilan (décisions dans le budget, deadlines manquées) et **heure de l'aéroport** à l'étape affichée |
-| Plan des portes | Les portes (plaque bleu nuit avec le nom), la sécurité S1 avec sa file, le carrefour H. Couleur du cadre : vert libre, bleu réservée, hachures rouges hors service, pointillés porte de départ. **Le trait jaune est le chemin d'un groupe** ; celui de l'étape courante ressort, les autres sont estompés |
+| Plan des portes | Les portes (plaque bleu nuit avec le nom), la sécurité S1 avec sa file, le carrefour H. Couleur du cadre : vert libre, bleu réservée, hachures rouges hors service, pointillés porte de départ. **Le trait jaune est le chemin d'un groupe** ; celui de l'étape courante ressort, les autres sont estompés. **Un cadre jaune entoure l'élément que l'étape modifie**, avec la tâche qui l'a modifié (par exemple « T4 (nœud A) » sur G15) |
 | Étape | Le cœur de la présentation : nœud et tâche concernés, titre, explication avec les chiffres mesurés, encadré **Notion du cours** |
-| Messages entre les nœuds | Les messages de l'étape (EVENT, GATE_REQ, PREDICT_REQ…) animés entre SIM, A, B, C, D. Une flèche rouge en pointillés signale l'IA sans réponse (repli) |
+| Les nœuds en temps réel | Un chronogramme placé sous le plan. Une ligne par nœud : à gauche ses tâches par priorité décroissante, avec leur deadline D (cadre plein) ou leur période P (cadre pointillé), et l'état de ses ressources (portes libres pour A, bus libres pour D). La tâche de l'étape est surlignée en jaune. À droite, une colonne par étape : la tâche qui s'exécute, les messages qu'elle envoie (EVENT, GATE_REQ, PREDICT_REQ, RISK, GROUP_REQ) et, en haut, le temps réel écoulé depuis l'étape précédente. Pour une décision, la boîte de T8 donne son temps de réponse face à D = 250 ms, et celle de B l'attente de l'IA face aux 200 ms. Sans réponse de l'IA, une flèche rouge barrée. L'étiquette jaune nomme ce que la tâche change sur le plan. Cliquer une tâche pour aller à son étape. Au bilan, le pire temps de réponse de chaque tâche face à sa deadline |
 | Vols et correspondances | Retard, porte actuelle, correspondance, marge, risque de l'IA (barre magenta, trait au seuil 0,30), priorité dans la bande 30–49, transport du groupe |
 | Décisions | Pour chaque décision : vol, porte, risque, délai de l'événement à la décision face à son budget (400 ms ou 750 ms), tenu ou non |
 | Onglets du bas | Chronologie complète (cliquer une ligne pour aller à l'étape), tâches avec R max face à D, groupes de passagers, console |
 
 Les couleurs suivent les nœuds partout : **A bleu**, **B (IA) magenta**, **C orange**,
-**D vert d'eau**, simulateur gris. Le **jaune** marque ce qui est courant : étape, ligne de la
-chronologie, chemin.
+**D vert d'eau**, simulateur gris. Le **jaune** marque ce qui est courant : étape, tâche et colonne
+du chronogramme, élément modifié sur le plan, ligne de la chronologie, chemin.
 
 **Naviguer dans le rejeu**
 
@@ -580,6 +580,7 @@ chronologie, chemin.
 | Lecture ou barre d'espace | Défilement automatique (vitesse lente, normale, rapide) |
 | ⏮ ⏭ ou touches Début, Fin | Démarrage ou bilan |
 | Frise sous les boutons | Une case par étape, colorée selon le nœud : cliquer pour y aller |
+| Boîte d'une tâche dans le chronogramme | Aller à l'étape de cette tâche |
 
 **Sans WSL** : ouvrir `ui/demo.html` (double-clic). C'est le rejeu d'une démo enregistrée, sans
 serveur et sans Internet. Pour la refaire à partir d'une autre exécution :

@@ -83,7 +83,6 @@ select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #b
 /* ---------- grille ---------- */
 .grille { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(400px, 1fr); gap: 16px; padding: 14px 24px 0; align-items: start; }
 .colonne { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .carte { background: var(--blanc); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 14px 16px; min-width: 0; }
 .carte > h2 { margin-bottom: 10px; }
 .entete-carte { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -92,10 +91,7 @@ svg { width: 100%; height: auto; display: block; }
 @media (max-width: 1180px) {
   .grille { grid-template-columns: minmax(0, 1fr); }
   .colonne { display: contents; }
-  .plan { order: 1; } .etape { order: 2; } .deux { order: 3; } .decisions-carte { order: 4; }
-}
-@media (max-width: 860px) {
-  .deux { grid-template-columns: minmax(0, 1fr); }
+  .plan { order: 1; } .noeuds-carte { order: 2; } .etape { order: 3; } .vols-carte { order: 4; } .decisions-carte { order: 5; }
 }
 @media (max-width: 760px) {
   .tour { flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; position: static; }
@@ -187,20 +183,76 @@ svg { width: 100%; height: auto; display: block; }
 .frise .A { background: var(--A); } .frise .B { background: var(--B); } .frise .C { background: var(--C); }
 .frise .D { background: var(--D); } .frise .SIM { background: var(--SIM); } .frise .fin { background: var(--nuit); }
 
-/* ---------- messages ---------- */
-.noeud rect { rx: 5; stroke-width: 2; fill: var(--blanc); }
-.noeud .lettre { font-size: 21px; font-weight: 600; text-anchor: middle; }
-.noeud .role { font-family: var(--din-etroit); font-size: 12px; fill: var(--douce); text-anchor: middle; }
-.noeud.actif rect { stroke-width: 4; }
-.fleche { stroke: #cbd3d8; stroke-width: 2; fill: none; }
-.fleche.active { stroke-width: 3.5; }
-.fleche.repli { stroke: var(--ko) !important; stroke-dasharray: 6 4; }
-.msg-texte { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; text-anchor: middle;
-             paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+/* ---------- les nœuds en temps réel : chronogramme ---------- */
+.defile-x { overflow-x: auto; margin: 6px -4px 0; }
+#noeuds { min-width: 760px; }
+.note-schema { font-size: 13.5px; color: var(--douce); margin: 8px 2px 0; max-width: 110ch; }
+.fond-voie { fill: var(--blanc); }
+.fond-voie.pair { fill: #f7f9fa; }
+.voie-noeud .lettre { font-size: 25px; font-weight: 600; text-anchor: middle; }
+.voie-noeud .lettre.sim { font-size: 15px; }
+.voie-noeud .role { font-size: 14px; font-weight: 600; fill: var(--nuit); }
+.voie-noeud .detail { font-family: var(--din-etroit); font-size: 12px; fill: var(--douce); }
+.puce rect { fill: var(--blanc); stroke: #b9c3c9; stroke-width: 1.2; }
+.puce.periodique rect { stroke-dasharray: 4 2.5; }
+.puce .nom { font-size: 13px; font-weight: 600; fill: var(--nuit); text-anchor: middle; }
+.puce .dl { font-family: var(--din-etroit); font-size: 10.5px; fill: var(--douce); text-anchor: middle; }
+.puce.courant rect { fill: var(--balise); stroke: var(--nuit); stroke-width: 2; stroke-dasharray: none; }
+.puce.courant .dl { fill: var(--nuit); }
+.separateur { stroke: #c9d1d6; stroke-width: 1; stroke-dasharray: 3 4; }
+.texte-separateur { font-family: var(--din-etroit); font-size: 11.5px; fill: var(--douce);
+                    paint-order: stroke; stroke: var(--blanc); stroke-width: 6px; }
+.bord-chrono { stroke: var(--trait); stroke-width: 1; }
+.colonne-courante { fill: var(--balise-pale); }
+.curseur { fill: var(--nuit); }
+.trait-colonne { stroke: #e7ecee; stroke-width: 1; }
+.heure-colonne { font-size: 12px; font-weight: 600; fill: var(--nuit); }
+.ecart { font-family: var(--din-etroit); font-size: 11.5px; fill: var(--douce); text-anchor: middle;
+         paint-order: stroke; stroke: var(--blanc); stroke-width: 4px; }
+.ecart.long { font-weight: 600; fill: var(--encre); }
+.job { cursor: pointer; }
+.job .corps { stroke-width: 1.6; }
+.job.A .corps { fill: var(--A-pale); stroke: var(--A); } .job.B .corps { fill: var(--B-pale); stroke: var(--B); }
+.job.C .corps { fill: var(--C-pale); stroke: var(--C); } .job.D .corps { fill: var(--D-pale); stroke: var(--D); }
+.job.SIM .corps { fill: var(--SIM-pale); stroke: var(--SIM); }
+.job .l1 { font-size: 13.5px; font-weight: 600; fill: var(--nuit); text-anchor: middle; }
+.job .l2 { font-family: var(--din-etroit); font-size: 11px; fill: var(--encre); text-anchor: middle; }
+.job.courant .corps { fill: var(--balise); stroke: var(--nuit); stroke-width: 2.4; animation: signal 1.2s ease-out 1; }
+.job.futur { opacity: .32; }
+.job:hover .corps { stroke-width: 3; }
+.job .piste, .bilan-tache .piste { fill: rgba(19, 41, 75, .12); }
+.job .rempli, .bilan-tache .rempli { fill: var(--ok); }
+.job .rempli.ko, .bilan-tache .rempli.ko { fill: var(--ko); }
+.msg { fill: none; stroke-width: 2; }
+.msg.futur { opacity: .25; }
+.msg.repli { stroke-dasharray: 6 4; }
+.nom-msg { font-family: var(--din-etroit); font-size: 11px; font-weight: 600; fill: var(--encre);
+           paint-order: stroke; stroke: var(--blanc); stroke-width: 4px; }
+.nom-msg.futur { opacity: .3; }
+.croix { font-size: 15px; font-weight: 700; fill: var(--ko); text-anchor: middle; }
+.texte-repli { font-family: var(--din-etroit); font-size: 11.5px; font-weight: 600; fill: var(--ko); }
+.croix.futur, .texte-repli.futur { opacity: .3; }
+.tag-plan rect { fill: var(--balise); stroke: var(--nuit); stroke-width: 1.5; }
+.tag-plan text { font-size: 12px; font-weight: 600; fill: var(--nuit); text-anchor: middle; }
+.titre-chrono { font-size: 13px; font-weight: 600; fill: var(--nuit); }
+.attente-noeud { font-family: var(--din-etroit); font-size: 13px; fill: var(--douce); }
+.bilan-tache .nom { font-size: 13px; font-weight: 600; fill: var(--nuit); }
+.bilan-tache .valeur { font-family: var(--din-etroit); font-size: 12px; fill: var(--encre); }
+.bilan-tache .dep { font-family: var(--din-etroit); font-size: 11px; fill: var(--ok); }
+.bilan-tache .dep.ko { fill: var(--ko); font-weight: 600; }
+.pt.job { background: var(--A-pale); border-color: var(--A); }
+.pt.job-courant { background: var(--balise); border-color: var(--nuit); }
+.pt.tag-leg { background: var(--balise); border-color: var(--nuit); border-width: 1.5px; border-radius: 7px; width: 22px; }
+.trait-msg { display: inline-block; width: 24px; height: 2px; background: var(--C); position: relative; }
+.trait-msg::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--C); border-right: 0; }
+
+/* sur le plan : l'élément que change la tâche courante */
+.cible-plan .halo { fill: none; stroke: var(--balise); stroke-width: 5; }
+.cible-plan .marque-tache text { font-family: var(--din-etroit); font-size: 13px; font-weight: 600; fill: #fff; }
 
 /* ---------- vols ---------- */
-.vol { border: 1px solid var(--trait); border-radius: 4px; padding: 9px 12px; margin-bottom: 8px; transition: border-color .3s, box-shadow .3s; }
-.vol:last-child { margin-bottom: 0; }
+#vols { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; align-items: start; }
+.vol { border: 1px solid var(--trait); border-radius: 4px; padding: 9px 12px; transition: border-color .3s, box-shadow .3s; }
 .vol.touche { border-color: var(--nuit); box-shadow: inset 4px 0 0 var(--balise); }
 .vol .ligne1 { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .vol .code { font-size: 19px; font-weight: 600; color: var(--nuit); letter-spacing: .02em; }
@@ -279,6 +331,6 @@ tr.cliquable.courant:hover td { background: var(--balise-pale); }
 .pied { text-align: center; font-size: 13.5px; color: var(--douce); padding: 0 24px 22px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .chemin, .point-direct, .porte.change .corps { animation: none; }
+  .chemin, .point-direct, .porte.change .corps, .job.courant .corps { animation: none; }
   * { transition: none !important; }
 }
